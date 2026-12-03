@@ -6,18 +6,18 @@
 
   const PKG = {
     trial_5m: { name: 'Teste Grátis (5 min)', short: '5 min', minutes: 5, bonus: 0, price: 0 },
-    hour_1h: { name: 'Sessão 1 Hora', short: '1 hora', minutes: 60, bonus: 0, price: 22.75 },
-    combo_2h: { name: 'Combo Heist Leonida (2h15)', short: '2h15', minutes: 120, bonus: 15, price: 44.9 },
-    pass_4h: { name: 'Passaporte 4h45', short: '4h45', minutes: 240, bonus: 45, price: 86.9 },
-    pass_8h: { name: 'Maratona 10h + Save Próprio', short: '10h + Save', minutes: 480, bonus: 120, price: 164.9 }
+    hour_1h: { name: 'Sessão 1 Hora', short: '1 hora', minutes: 60, bonus: 0, price: 16.65 },
+    combo_2h: { name: 'Combo 2h15', short: '2h15', minutes: 120, bonus: 15, price: 32.85 },
+    pass_4h: { name: 'Passaporte 4h45', short: '4h45', minutes: 240, bonus: 45, price: 63.65 },
+    pass_8h: { name: 'Maratona 10h + Save Próprio', short: '10h + Save', minutes: 480, bonus: 120, price: 119.9 }
   };
 
   const BUTTON_LABELS = {
     trial_5m: 'Testar 5 min grátis',
-    hour_1h: 'Jogar 1 hora',
-    combo_2h: 'Jogar Combo 2h15',
-    pass_4h: 'Jogar 4h45',
-    pass_8h: 'Jogar 10h + Save'
+    hour_1h: 'Assinar 1 hora',
+    combo_2h: 'Assinar Combo 2h15',
+    pass_4h: 'Assinar 4h45',
+    pass_8h: 'Assinar 10h + Save'
   };
 
   const AUTH_ERRORS = {
@@ -62,11 +62,16 @@
       { id: 'bnbbsc', label: 'BNB', network: 'BSC (BEP20)', group: 'Populares' },
       { id: 'ton', label: 'TON', network: 'TON Network', group: 'Populares' }
     ],
-    bumpPrice: 9.9,
+    bumpPrice: 7.9,
     cryptoRate: 0.15,
-    mpFeeRate: 0.01,
+    mpFeeRate: 0,
     npFeeRate: 0.005,
     usdtRate: 5,
+    contacts: {
+      discordUrl: 'https://discord.gg/playgta6',
+      telegramUrl: 'https://t.me/playgta6',
+      whatsappNumber: '5500000000000'
+    },
     pub: null,
     order: null,
     pollTimer: null,
@@ -294,6 +299,9 @@
     if (typeof data.mpFeeRate === 'number') state.mpFeeRate = data.mpFeeRate;
     if (typeof data.npFeeRate === 'number') state.npFeeRate = data.npFeeRate;
     if (typeof data.usdtRateBRL === 'number') state.usdtRate = data.usdtRateBRL;
+    if (data.contacts) {
+      state.contacts = { ...state.contacts, ...data.contacts };
+    }
     if (Array.isArray(data.cryptoOptions) && data.cryptoOptions.length > 0) {
       state.cryptoOptions = data.cryptoOptions;
       if (!state.cryptoOptions.some((c) => c.id === state.coin)) {
@@ -601,6 +609,30 @@
       : 'Entrar para continuar';
 
     $('cta-title').textContent = c.total === 0 ? `${c.pkg.name} — Grátis` : `${c.pkg.name} por ${money(c.total)}`;
+
+    // Atualiza links diretos de WhatsApp, Telegram e Discord com resumo pronto do plano
+    const totalLabel = c.total === 0 ? 'Grátis' : money(c.total);
+    const bumpLabel = state.bump ? ' + 30 min extras' : '';
+    const msg = `Olá! Quero assinar GTA VI no PS5 (playgta6): ${c.pkg.name}${bumpLabel} (${duration(c.minutes)}) — ${totalLabel}.`;
+    const encMsg = encodeURIComponent(msg);
+
+    const waBtn = $('btn-contact-whatsapp');
+    if (waBtn) {
+      const waNum = String(state.contacts.whatsappNumber || '').replace(/\D/g, '');
+      waBtn.href = waNum ? `https://wa.me/${waNum}?text=${encMsg}` : `https://wa.me/?text=${encMsg}`;
+    }
+
+    const tgBtn = $('btn-contact-telegram');
+    if (tgBtn) {
+      const baseTg = String(state.contacts.telegramUrl || 'https://t.me/playgta6').replace(/\/+$/, '');
+      tgBtn.href = `${baseTg}?text=${encMsg}`;
+    }
+
+    const dcBtn = $('btn-contact-discord');
+    if (dcBtn) {
+      dcBtn.href = String(state.contacts.discordUrl || 'https://discord.gg/playgta6');
+      dcBtn.dataset.orderMsg = msg;
+    }
   }
 
   function renderAll() {
@@ -976,6 +1008,16 @@
     });
 
     $('btn-submit-order').addEventListener('click', () => submitOrder(false));
+    const dcContactBtn = $('btn-contact-discord');
+    if (dcContactBtn) {
+      dcContactBtn.addEventListener('click', () => {
+        const txt = dcContactBtn.dataset.orderMsg;
+        if (txt && navigator.clipboard) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+          toast('Resumo do plano copiado! Cole no Discord ao abrir.', 'success');
+        }
+      });
+    }
     $('btn-copy').addEventListener('click', copyCode);
     $('btn-demo-pay').addEventListener('click', demoPay);
 

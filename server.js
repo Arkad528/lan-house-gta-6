@@ -67,6 +67,9 @@ const ENV = {
   NOWPAYMENTS_IPN_SECRET: process.env.NOWPAYMENTS_IPN_SECRET || '',
   KV_REST_API_URL: (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '',
+  CONTACT_DISCORD_URL: process.env.CONTACT_DISCORD_URL || 'https://discord.gg/playgta6',
+  CONTACT_TELEGRAM_URL: process.env.CONTACT_TELEGRAM_URL || 'https://t.me/playgta6',
+  CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '5500000000000').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
   TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.VERCEL || !!process.env.RENDER
 };
@@ -121,17 +124,18 @@ const ps5Config = {
 };
 
 const packagesConfig = {
-  bumpPriceBRL: 9.9,
+  bumpPriceBRL: 7.9,
   bumpMinutes: 30,
   cryptoDiscountRate: 0.15,
-  mpFeeRate: 0.01,   // 1% taxa Mercado Pago embutida no preço PIX
+  mpFeeRate: 0,      // Preços finais fechados (atendimento direto via Discord/Telegram/WhatsApp)
   npFeeRate: 0.005,  // 0,5% taxa NOWPayments embutida no preço Crypto
   usdtRateBRL: 5.0,
   packages: {
     trial_5m: { id: 'trial_5m', name: 'Teste Grátis (5 min)', minutes: 5, bonusMinutes: 0, priceBRL: 0 },
-    hour_1h: { id: 'hour_1h', name: 'Sessão 1 Hora', minutes: 60, bonusMinutes: 0, priceBRL: 22.75 },
-    combo_2h: { id: 'combo_2h', name: 'Combo Heist Leonida (2h15)', minutes: 120, bonusMinutes: 15, priceBRL: 44.9 },
-    pass_4h: { id: 'pass_4h', name: 'Passaporte Madrugada (5h)', minutes: 240, bonusMinutes: 60, priceBRL: 86.9 }
+    hour_1h: { id: 'hour_1h', name: 'Sessão 1 Hora', minutes: 60, bonusMinutes: 0, priceBRL: 16.65 },
+    combo_2h: { id: 'combo_2h', name: 'Combo 2h15', minutes: 120, bonusMinutes: 15, priceBRL: 32.85 },
+    pass_4h: { id: 'pass_4h', name: 'Passaporte 4h45', minutes: 240, bonusMinutes: 45, priceBRL: 63.65 },
+    pass_8h: { id: 'pass_8h', name: 'Maratona 10h + Save Próprio', minutes: 480, bonusMinutes: 120, priceBRL: 119.9 }
   }
 };
 
@@ -1217,6 +1221,11 @@ async function handler(req, res) {
         npFeeRate: packagesConfig.npFeeRate,
         usdtRateBRL: packagesConfig.usdtRateBRL,
         cryptoOptions: cryptoOptions.map((c) => ({ id: c.id, label: c.label, network: c.network, group: c.group })),
+        contacts: {
+          discordUrl: ENV.CONTACT_DISCORD_URL,
+          telegramUrl: ENV.CONTACT_TELEGRAM_URL,
+          whatsappNumber: ENV.CONTACT_WHATSAPP_NUMBER
+        },
         ps5Public: {
           consoleStatus: ps5Config.emergencyOffline ? 'maintenance' : ps5Config.consoleStatus,
           emergencyOffline: ps5Config.emergencyOffline,
