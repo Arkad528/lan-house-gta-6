@@ -68,9 +68,8 @@
     npFeeRate: 0.005,
     usdtRate: 5,
     contacts: {
-      discordUrl: 'https://discord.gg/playgta6',
-      telegramUrl: 'https://t.me/playgta6',
-      whatsappNumber: '5500000000000'
+      telegramUrl: 'https://t.me/Lacocca5',
+      whatsappNumber: '555195738373'
     },
     pub: null,
     order: null,
@@ -610,28 +609,40 @@
 
     $('cta-title').textContent = c.total === 0 ? `${c.pkg.name} — Grátis` : `${c.pkg.name} por ${money(c.total)}`;
 
-    // Atualiza links diretos de WhatsApp, Telegram e Discord com resumo pronto do plano
-    const totalLabel = c.total === 0 ? 'Grátis' : money(c.total);
-    const bumpLabel = state.bump ? ' + 30 min extras' : '';
-    const msg = `Olá! Quero assinar GTA VI no PS5 (playgta6): ${c.pkg.name}${bumpLabel} (${duration(c.minutes)}) — ${totalLabel}.`;
-    const encMsg = encodeURIComponent(msg);
+    // Mensagem pré-definida personalizada para cada plano (WhatsApp e Telegram)
+    const buildContactMessage = () => {
+      const totalStr = money(c.total);
+      const bumpNote = state.bump ? ` + adicional de 30 min extras (total ${duration(c.minutes)} por ${totalStr})` : '';
+      switch (state.pkg) {
+        case 'trial_5m':
+          return state.bump
+            ? `Olá! Quero o Teste Grátis (5 min) + adicional de 30 min extras (${duration(c.minutes)} no total por ${totalStr}) de GTA VI no PS5 (playgta6). Como faço para liberar o acesso?`
+            : 'Olá! Quero fazer o Teste Grátis de 5 minutos de GTA VI no PS5 (playgta6). Como faço para começar?';
+        case 'hour_1h':
+          return `Olá! Quero assinar a Sessão de 1 Hora (60 min) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+        case 'combo_2h':
+          return `Olá! Quero assinar o Combo 2h15 (2h + 15 min grátis) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+        case 'pass_4h':
+          return `Olá! Quero assinar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+        case 'pass_8h':
+          return `Olá! Quero assinar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+        default:
+          return `Olá! Quero assinar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI no PS5 (playgta6) por ${totalStr}.`;
+      }
+    };
+
+    const encMsg = encodeURIComponent(buildContactMessage());
 
     const waBtn = $('btn-contact-whatsapp');
     if (waBtn) {
-      const waNum = String(state.contacts.whatsappNumber || '').replace(/\D/g, '');
-      waBtn.href = waNum ? `https://wa.me/${waNum}?text=${encMsg}` : `https://wa.me/?text=${encMsg}`;
+      const waNum = String(state.contacts.whatsappNumber || '555195738373').replace(/\D/g, '');
+      waBtn.href = `https://wa.me/${waNum}?text=${encMsg}`;
     }
 
     const tgBtn = $('btn-contact-telegram');
     if (tgBtn) {
-      const baseTg = String(state.contacts.telegramUrl || 'https://t.me/playgta6').replace(/\/+$/, '');
+      const baseTg = String(state.contacts.telegramUrl || 'https://t.me/Lacocca5').replace(/\/+$/, '');
       tgBtn.href = `${baseTg}?text=${encMsg}`;
-    }
-
-    const dcBtn = $('btn-contact-discord');
-    if (dcBtn) {
-      dcBtn.href = String(state.contacts.discordUrl || 'https://discord.gg/playgta6');
-      dcBtn.dataset.orderMsg = msg;
     }
   }
 
@@ -1008,16 +1019,6 @@
     });
 
     $('btn-submit-order').addEventListener('click', () => submitOrder(false));
-    const dcContactBtn = $('btn-contact-discord');
-    if (dcContactBtn) {
-      dcContactBtn.addEventListener('click', () => {
-        const txt = dcContactBtn.dataset.orderMsg;
-        if (txt && navigator.clipboard) {
-          navigator.clipboard.writeText(txt).catch(() => {});
-          toast('Resumo do plano copiado! Cole no Discord ao abrir.', 'success');
-        }
-      });
-    }
     $('btn-copy').addEventListener('click', copyCode);
     $('btn-demo-pay').addEventListener('click', demoPay);
 

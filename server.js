@@ -67,9 +67,8 @@ const ENV = {
   NOWPAYMENTS_IPN_SECRET: process.env.NOWPAYMENTS_IPN_SECRET || '',
   KV_REST_API_URL: (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '',
-  CONTACT_DISCORD_URL: process.env.CONTACT_DISCORD_URL || 'https://discord.gg/playgta6',
-  CONTACT_TELEGRAM_URL: process.env.CONTACT_TELEGRAM_URL || 'https://t.me/playgta6',
-  CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '5500000000000').replace(/\D/g, ''),
+  CONTACT_TELEGRAM_URL: process.env.CONTACT_TELEGRAM_URL || 'https://t.me/Lacocca5',
+  CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195738373').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
   TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.VERCEL || !!process.env.RENDER
 };
@@ -1222,7 +1221,6 @@ async function handler(req, res) {
         usdtRateBRL: packagesConfig.usdtRateBRL,
         cryptoOptions: cryptoOptions.map((c) => ({ id: c.id, label: c.label, network: c.network, group: c.group })),
         contacts: {
-          discordUrl: ENV.CONTACT_DISCORD_URL,
           telegramUrl: ENV.CONTACT_TELEGRAM_URL,
           whatsappNumber: ENV.CONTACT_WHATSAPP_NUMBER
         },
