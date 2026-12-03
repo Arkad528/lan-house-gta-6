@@ -70,7 +70,7 @@ const ENV = {
   CONTACT_TELEGRAM_URL: process.env.CONTACT_TELEGRAM_URL || 'https://t.me/Lacocca5',
   CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195738373').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
-  TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.VERCEL || !!process.env.RENDER
+  TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.RENDER
 };
 
 const CRYPTO_ENABLED = false;
@@ -87,7 +87,7 @@ const isDemoMode = () => {
   if (ENV.DEMO_MODE_RAW === 'false') return false;
   if (ENV.DEMO_MODE_RAW === 'true') return true;
   if (mpEnabled() || npEnabled()) return false;
-  return !process.env.VERCEL && !process.env.RENDER;
+  return !process.env.RENDER && process.env.NODE_ENV !== 'production';
 };
 
 const WEAK_SECRETS = new Set(['troque-por-uma-chave-secreta-longa-e-aleatoria', 'changeme', 'secret', 'default']);
@@ -148,7 +148,7 @@ const freeTrialUsedUids = new Set();
 const freeTrialUsedIps = new Set();
 
 // ---------------------------------------------------------------------------
-// Estado compartilhado opcional (Upstash Redis / Vercel KV via REST, 0 deps)
+// Estado compartilhado opcional (Upstash Redis via REST, 0 deps)
 // ---------------------------------------------------------------------------
 const KV_STATE_KEY = 'playgta6:state:v1';
 let lastKvSync = 0;
@@ -328,8 +328,8 @@ function setCookie(req, res, name, value, maxAgeSec) {
 
 function getIp(req) {
   if (ENV.TRUST_PROXY) {
-    const vercelIp = req.headers['x-vercel-forwarded-for'] || req.headers['x-real-ip'];
-    if (vercelIp) return String(vercelIp).split(',')[0].trim();
+    const realIp = req.headers['x-real-ip'];
+    if (realIp) return String(realIp).split(',')[0].trim();
     if (req.headers['x-forwarded-for']) {
       return String(req.headers['x-forwarded-for']).split(',')[0].trim();
     }
@@ -652,7 +652,7 @@ async function createNowPaymentsCrypto(req, order) {
     const rawMsg = String(data.message || '').toLowerCase();
     let userMsg = 'Erro ao gerar pagamento Crypto na NOWPayments.';
     if (r.status === 401 || r.status === 403 || rawMsg.includes('api key')) {
-      userMsg = 'Chave da NOWPayments inválida. Verifique NOWPAYMENTS_API_KEY na Vercel.';
+      userMsg = 'Chave da NOWPayments inválida. Verifique NOWPAYMENTS_API_KEY no servidor.';
     } else if (rawMsg.includes('minimal') || rawMsg.includes('less than') || rawMsg.includes('minimum')) {
       userMsg = 'Valor abaixo do mínimo aceito por esta rede Crypto. Tente USDT (Polygon/BEP20), LTC, TRX, TON ou pague via PIX.';
     } else if (rawMsg.includes('payout') || rawMsg.includes('wallet') || rawMsg.includes('address')) {
@@ -1291,7 +1291,7 @@ async function handler(req, res) {
 
       if (!order.isCrypto) {
         if (!mpEnabled()) {
-          return sendJson(res, 503, { error: 'PIX (Mercado Pago) não está configurado no servidor. Adicione MP_ACCESS_TOKEN na Vercel.' });
+          return sendJson(res, 503, { error: 'PIX (Mercado Pago) não está configurado no servidor. Adicione MP_ACCESS_TOKEN no .env.' });
         }
         const mp = await createMercadoPagoPix(req, order, user);
         order.mpPaymentId = mp.mpPaymentId;
@@ -1301,7 +1301,7 @@ async function handler(req, res) {
         order.pixSource = 'mercadopago';
       } else {
         if (!npEnabled()) {
-          return sendJson(res, 503, { error: 'Crypto (NOWPayments) não está configurado no servidor. Adicione NOWPAYMENTS_API_KEY na Vercel.' });
+          return sendJson(res, 503, { error: 'Crypto (NOWPayments) não está configurado no servidor. Adicione NOWPAYMENTS_API_KEY no .env.' });
         }
         const np = await createNowPaymentsCrypto(req, order);
         order.npPaymentId = np.npPaymentId;
@@ -1324,7 +1324,7 @@ async function handler(req, res) {
       const id = String(url.searchParams.get('id') || '');
       let o = orders.get(id);
 
-      // Rehidrata pedido a partir do token assinado HMAC (resolve múltiplas instâncias serverless na Vercel!)
+      // Rehidrata pedido a partir do token assinado HMAC em caso de reinicialização do servidor
       if (!o) {
         const tok = unsign(url.searchParams.get('ot') || '', 'ord');
         if (tok && tok.id === id && tok.uid === user.uid) {
@@ -1532,7 +1532,7 @@ async function handler(req, res) {
           ENV.NOWPAYMENTS_IPN_SECRET = clip(np.ipnSecret, 200);
           envUpdated = true;
         }
-        if (envUpdated && !process.env.VERCEL) {
+        if (envUpdated) {
           try {
             const envPath = path.join(__dirname, '.env');
             let lines = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8').split(/\r?\n/) : [];
@@ -1608,7 +1608,7 @@ async function handler(req, res) {
               if (qo) qo.status = 'cancelled';
             });
             ps5Config.queue = [];
-            if (body.stopProcess === true && !process.env.VERCEL) {
+            if (body.stopProcess === true) {
               sendJson(res, 200, { ok: true, stoppingProcess: true });
               setTimeout(() => {
                 console.warn('[playgta6] Desligamento de emergência acionado pelo /admin.');
@@ -1659,7 +1659,7 @@ if (require.main === module) {
     console.log(`  Google login:  ${providerEnabled('google') ? 'ativo' : 'não configurado'}`);
     console.log(`  Mercado Pago:  ${mpEnabled() ? 'ativo (PIX automático)' : 'não configurado'}`);
     console.log(`  MP Webhook:    ${ENV.MP_WEBHOOK_SECRET ? 'assinatura verificada' : 'sem segredo (configure MP_WEBHOOK_SECRET)'}`);
-    console.log(`  Estado KV:     ${kvEnabled() ? 'Redis/KV compartilhado ativo' : 'memória local (configure KV_REST_API_URL para Vercel)'}`);
+    console.log(`  Estado KV:     ${kvEnabled() ? 'Redis/KV compartilhado ativo' : 'memória local'}`);
     console.log(`  NOWPayments:   ${npEnabled() ? 'ativo (Crypto automático)' : 'não configurado'}`);
     console.log(`  Modo de teste: ${isDemoMode() ? 'ligado (botão "simular pagamento")' : 'desligado'}`);
   });

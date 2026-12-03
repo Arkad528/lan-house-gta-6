@@ -335,7 +335,8 @@
 
   function renderAuth() {
     const u = state.user;
-    $('btn-open-login').classList.toggle('hidden', !!u);
+    const openLoginBtn = $('btn-open-login');
+    if (openLoginBtn) openLoginBtn.classList.toggle('hidden', !!u);
     $('user-chip').classList.toggle('hidden', !u);
     const existingAdminLink = $('btn-admin-shortcut');
     if (u && state.isAdmin) {
@@ -951,7 +952,8 @@
 
   // ---------------------------------------------------------------- eventos
   function bindEvents() {
-    $('btn-open-login').addEventListener('click', () => openModal('login-modal'));
+    const openLoginBtn = $('btn-open-login');
+    if (openLoginBtn) openLoginBtn.addEventListener('click', () => openModal('login-modal'));
     $('btn-logout').addEventListener('click', logout);
 
     $$('[data-login]').forEach((b) => b.addEventListener('click', () => startLogin(b.dataset.login)));

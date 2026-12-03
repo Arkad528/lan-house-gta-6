@@ -8,7 +8,7 @@
   let toastTimer = null;
 
   const AUTH_ERRORS = {
-    discord_not_configured: 'Configure DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env / Vercel para logar com Discord.',
+    discord_not_configured: 'Configure DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env do servidor para logar com Discord.',
     cancelled: 'Login cancelado.',
     state: 'Sessão de login expirou. Tente novamente.',
     failed: 'Falha ao autenticar no Discord. Tente novamente.'
