@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <!-- Barra de progresso de rolagem (GSAP ScrollTrigger) -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
   <!-- Navbar overlay estilo Rockstar Games -->
   <header class="nav" id="site-nav">
     <div class="nav-inner">
@@ -43,50 +46,21 @@
     </div>
   </header>
 
-  <!-- Hero Full-Bleed estilo Rockstar Games / Grand Theft Auto VI -->
+  <!-- Hero Full-Bleed estilo Rockstar Games com vídeo de fundo do Trailer do GTA VI -->
   <section class="hero" aria-label="Grand Theft Auto VI no PS5">
     <div class="hero-backdrop" aria-hidden="true">
       <div class="hero-sky"></div>
-      <div class="hero-sun"></div>
-      <svg class="hero-art" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="vCityFade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#140f24" stop-opacity="0" />
-            <stop offset="72%" stop-color="#120d1f" stop-opacity="0.6" />
-            <stop offset="100%" stop-color="#0b0b0b" stop-opacity="1" />
-          </linearGradient>
-          <linearGradient id="vSkyline" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4e306e" stop-opacity="0.58" />
-            <stop offset="100%" stop-color="#110c1c" stop-opacity="0.96" />
-          </linearGradient>
-        </defs>
-        <!-- Horizonte urbano Vice City -->
-        <path fill="url(#vSkyline)" d="M0 650 L0 545 L56 545 L56 495 L112 495 L112 560 L165 560 L165 455 L220 455 L220 530 L278 530 L278 415 L328 415 L328 490 L382 490 L382 570 L460 570 L460 515 L520 515 L520 585 L620 585 L620 535 L700 535 L700 595 L810 595 L810 530 L885 530 L885 470 L948 470 L948 560 L1020 560 L1020 430 L1090 430 L1090 495 L1145 495 L1145 375 L1215 375 L1215 505 L1278 505 L1278 415 L1348 415 L1348 520 L1440 520 L1440 820 L0 820 Z" />
-        <!-- Palmeira esquerda -->
-        <g fill="#26163c" opacity="0.78">
-          <path d="M84 820 C112 620, 128 430, 146 250 L170 256 C152 440, 142 625, 128 820 Z" />
-          <path d="M156 254 C74 214, 14 242, -26 298 C34 268, 86 260, 150 268 Z" />
-          <path d="M156 248 C88 168, 16 150, -34 182 C32 182, 92 208, 150 258 Z" />
-          <path d="M158 245 C128 150, 72 98, 10 95 C70 124, 118 176, 152 254 Z" />
-          <path d="M162 248 C214 168, 302 144, 374 176 C302 182, 230 206, 168 260 Z" />
-          <path d="M164 258 C242 226, 330 248, 386 310 C316 282, 244 268, 168 270 Z" />
-        </g>
-        <!-- Palmeira direita -->
-        <g fill="#26163c" opacity="0.78">
-          <path d="M1360 820 C1334 635, 1322 450, 1300 280 L1276 286 C1295 458, 1306 640, 1320 820 Z" />
-          <path d="M1288 284 C1368 246, 1428 274, 1468 330 C1412 300, 1360 292, 1296 298 Z" />
-          <path d="M1288 278 C1354 198, 1422 180, 1474 212 C1408 212, 1352 238, 1296 288 Z" />
-          <path d="M1286 275 C1314 180, 1372 128, 1434 125 C1374 154, 1326 206, 1292 284 Z" />
-          <path d="M1282 278 C1230 198, 1144 174, 1072 206 C1144 212, 1216 236, 1277 290 Z" />
-          <path d="M1280 288 C1202 256, 1116 278, 1058 340 C1128 312, 1200 298, 1277 300 Z" />
-        </g>
-        <!-- Aves -->
-        <g stroke="#291840" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.62">
-          <path d="M518 258 Q530 245 542 258 Q554 245 566 258" />
-          <path d="M558 285 Q567 275 576 285 Q585 275 594 285" />
-        </g>
-        <rect x="0" y="0" width="1440" height="820" fill="url(#vCityFade)" />
-      </svg>
+      <div class="hero-video-wrap">
+        <iframe
+          class="hero-video"
+          src="https://www.youtube.com/embed/QdBZY2fkU-0?autoplay=1&mute=1&loop=1&playlist=QdBZY2fkU-0&controls=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3"
+          title="Trailer Grand Theft Auto VI"
+          allow="autoplay; encrypted-media"
+          referrerpolicy="strict-origin-when-cross-origin"
+          tabindex="-1"
+        ></iframe>
+      </div>
+      <div class="hero-vignette"></div>
     </div>
 
     <div class="container hero-content">
@@ -100,8 +74,8 @@
                 <stop offset="100%" stop-color="#f8d5a3" />
               </linearGradient>
             </defs>
-            <polygon points="10,12 52,12 78,86 104,12 146,12 96,130 60,130" fill="rgba(255,255,255,0.12)" stroke="url(#viGrad)" stroke-width="5" stroke-linejoin="miter" />
-            <rect x="138" y="12" width="32" height="118" fill="rgba(255,255,255,0.12)" stroke="url(#viGrad)" stroke-width="5" />
+            <polygon points="10,12 52,12 78,86 104,12 146,12 96,130 60,130" fill="rgba(11,11,11,0.38)" stroke="url(#viGrad)" stroke-width="5" stroke-linejoin="miter" />
+            <rect x="138" y="12" width="32" height="118" fill="rgba(11,11,11,0.38)" stroke="url(#viGrad)" stroke-width="5" />
           </svg>
         </div>
 
@@ -110,15 +84,16 @@
           <h1>Disponível Agora</h1>
           <p class="hero-sub">Assuma o controle real de um PS5 direto do seu navegador. Teste 5 minutos grátis ou assine direto pelo WhatsApp ou Telegram.</p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary btn-lg" data-select-pkg="trial_5m">Testar 5 min grátis</button>
-            <a href="#planos" class="btn btn-outline btn-lg">Ver Planos</a>
+            <button type="button" class="btn btn-primary btn-lg btn-magnetic" data-select-pkg="trial_5m">Testar 5 min grátis</button>
+            <a href="#planos" class="btn btn-outline btn-lg btn-magnetic">Ver Planos</a>
           </div>
         </div>
       </div>
 
-      <div class="hero-meta">
-        <span class="pill pill-hero" id="stat-player">Console livre</span>
-      </div>
+      <a href="#planos" class="hero-scroll-cue" aria-label="Rolar para os planos">
+        <span>Explorar planos</span>
+        <span class="scroll-line"></span>
+      </a>
     </div>
   </section>
 

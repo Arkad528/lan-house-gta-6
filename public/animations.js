@@ -11,7 +11,22 @@
     const ScrollTrigger = window.ScrollTrigger;
     if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Navbar escurece suavemente ao rolar
+    // 1. Barra de progresso de rolagem no topo (GSAP ScrollTrigger scrub)
+    const progressBar = document.querySelector('.scroll-progress');
+    if (progressBar && ScrollTrigger) {
+      gsap.to(progressBar, {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.body,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.25
+        }
+      });
+    }
+
+    // 2. Navbar escurece suavemente ao rolar
     const nav = document.getElementById('site-nav');
     if (nav && ScrollTrigger) {
       ScrollTrigger.create({
@@ -21,86 +36,95 @@
       });
     }
 
-    // 2. Hero Intro cinematográfico
-    const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    // 3. Hero Intro cinematográfico (vídeo + emblema VI centralizado + título + CTAs)
+    const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     heroTl
-      .from('.hero-sun', { scale: 0.78, opacity: 0, duration: 1.2 }, 0)
-      .from('.hero-art', { y: 28, opacity: 0.35, duration: 1.1 }, 0)
-      .from('.vi-emblem', { scale: 0.84, y: 24, opacity: 0, duration: 0.85 }, 0.12)
+      .from('.hero-video-wrap', { scale: 1.12, opacity: 0.35, duration: 1.4 }, 0)
+      .from('.vi-emblem', { scale: 0.78, y: 28, opacity: 0, duration: 0.95 }, 0.12)
       .from(
         ['.eyebrow-hero', '.hero-copy h1', '.hero-sub', '.hero-actions .btn'],
         {
-          y: 26,
+          y: 30,
           opacity: 0,
-          duration: 0.72,
-          stagger: 0.08,
+          duration: 0.8,
+          stagger: 0.085,
           clearProps: 'transform,opacity'
         },
-        0.22
+        0.24
       )
       .from(
-        '.hero-meta',
+        '.hero-scroll-cue',
         {
-          y: 14,
+          y: 12,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.7,
           clearProps: 'transform,opacity'
         },
-        0.48
+        0.65
       );
 
-    // Pulso ambiente contínuo no sol
-    gsap.to('.hero-sun', {
-      scale: 1.07,
-      opacity: 0.9,
-      duration: 4.5,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut'
-    });
-
-    // 3. Parallax multicamada no Hero + entradas no ScrollTrigger
-    if (ScrollTrigger) {
-      gsap.to('.hero-sun', {
-        yPercent: -26,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1
-        }
+    // Flutuação suave na linha do indicador de rolagem
+    if (document.querySelector('.scroll-line')) {
+      gsap.to('.scroll-line', {
+        scaleY: 0.45,
+        opacity: 0.35,
+        transformOrigin: 'top center',
+        duration: 1.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
       });
+    }
 
-      gsap.to('.hero-art', {
-        yPercent: 12,
-        scale: 1.05,
+    // 4. Parallax fluido no vídeo e conteúdo do Hero com ScrollTrigger
+    if (ScrollTrigger) {
+      gsap.to('.hero-video-wrap', {
+        yPercent: 14,
+        scale: 1.08,
         ease: 'none',
         scrollTrigger: {
           trigger: '.hero',
           start: 'top top',
           end: 'bottom top',
-          scrub: 1
+          scrub: 0.8
         }
       });
 
       gsap.to('.hero-content', {
-        y: -48,
-        opacity: 0.2,
+        y: -56,
+        opacity: 0.12,
         ease: 'none',
         scrollTrigger: {
           trigger: '.hero',
           start: 'top top',
           end: 'bottom top',
-          scrub: 1
+          scrub: 0.8
         }
       });
 
+      // Cabeçalhos de seção entram com suavidade
+      gsap.utils.toArray('.sec-head').forEach((head) => {
+        gsap.from(head, {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: head,
+            start: 'top 86%',
+            once: true
+          }
+        });
+      });
+
+      // Grade dos 5 Planos (#planos) com stagger fluido
       gsap.from('.plans .plan', {
-        y: 48,
+        y: 52,
+        scale: 0.96,
         opacity: 0,
-        duration: 0.72,
-        stagger: 0.085,
+        duration: 0.78,
+        stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -110,10 +134,11 @@
         }
       });
 
+      // Passos "Como Funciona"
       gsap.from('.steps .step', {
-        y: 36,
+        y: 40,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         stagger: 0.12,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
@@ -124,11 +149,41 @@
         }
       });
 
+      // Política de Reembolso
+      if (document.querySelector('.policy-card')) {
+        gsap.from('.policy-card', {
+          y: 36,
+          opacity: 0,
+          duration: 0.78,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.policy-card',
+            start: 'top 86%',
+            once: true
+          }
+        });
+        gsap.from('.policy-item', {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.policy-grid',
+            start: 'top 86%',
+            once: true
+          }
+        });
+      }
+
+      // Banner CTA final
       gsap.from('.cta-banner', {
-        y: 36,
-        scale: 0.98,
+        y: 40,
+        scale: 0.97,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.85,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -139,7 +194,36 @@
       });
     }
 
-    // 4. Animação suave ao abrir modais
+    // 5. Micro-interação magnética suave nos botões principais (somente desktop com mouse)
+    const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover) {
+      document.querySelectorAll('.btn-magnetic').forEach((btn) => {
+        const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
+        const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const relX = (e.clientX - rect.left - rect.width / 2) * 0.18;
+          const relY = (e.clientY - rect.top - rect.height / 2) * 0.18;
+          xTo(relX);
+          yTo(relY);
+        });
+        btn.addEventListener('mouseleave', () => {
+          gsap.to(btn, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.45)' });
+        });
+      });
+
+      // Elevação fluida nos cards de planos
+      document.querySelectorAll('.plans .plan').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, { y: -8, duration: 0.28, ease: 'power2.out' });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { y: 0, duration: 0.35, ease: 'power3.out' });
+        });
+      });
+    }
+
+    // 6. Animação suave ao abrir modais
     const modals = document.querySelectorAll('.modal');
     if (modals.length && typeof MutationObserver !== 'undefined') {
       const mo = new MutationObserver((mutations) => {
@@ -151,8 +235,8 @@
             if (card) {
               gsap.fromTo(
                 card,
-                { y: 18, scale: 0.95, opacity: 0 },
-                { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
+                { y: 22, scale: 0.94, opacity: 0 },
+                { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform,opacity' }
               );
             }
           }
