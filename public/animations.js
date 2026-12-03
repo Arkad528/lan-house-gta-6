@@ -5,19 +5,14 @@
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Garante que nenhum elemento fique preso invisível caso GSAP não carregue ou reduced-motion esteja ativo
-    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
-
     if (prefersReduced || typeof window.gsap === 'undefined') return;
 
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
-    if (ScrollTrigger) {
-      gsap.registerPlugin(ScrollTrigger);
-    }
+    if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Navbar: transição suave de transparente para barra escura ao rolar
-    const nav = document.querySelector('.rk-nav');
+    // 1. Navbar escurece suavemente ao rolar
+    const nav = document.getElementById('site-nav');
     if (nav && ScrollTrigger) {
       ScrollTrigger.create({
         start: 'top -40',
@@ -26,14 +21,14 @@
       });
     }
 
-    // 2. Hero Intro cinematográfico (estilo Rockstar Games / GTA VI)
+    // 2. Hero Intro cinematográfico
     const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     heroTl
-      .from('.rk-hero-sun', { scale: 0.78, opacity: 0, duration: 1.2 }, 0)
-      .from('.rk-hero-svg', { y: 28, opacity: 0.4, duration: 1.1 }, 0)
-      .from('.rk-vi-emblem', { scale: 0.84, y: 24, opacity: 0, duration: 0.85 }, 0.12)
+      .from('.hero-sun', { scale: 0.78, opacity: 0, duration: 1.2 }, 0)
+      .from('.hero-art', { y: 28, opacity: 0.35, duration: 1.1 }, 0)
+      .from('.vi-emblem', { scale: 0.84, y: 24, opacity: 0, duration: 0.85 }, 0.12)
       .from(
-        ['.rk-eyebrow', '.rk-hero-copy h1', '.rk-hero-sub', '.rk-hero-cta .btn'],
+        ['.eyebrow-hero', '.hero-copy h1', '.hero-sub', '.hero-actions .btn'],
         {
           y: 26,
           opacity: 0,
@@ -44,9 +39,9 @@
         0.22
       )
       .from(
-        '.rk-hero-status',
+        '.hero-meta',
         {
-          y: 16,
+          y: 14,
           opacity: 0,
           duration: 0.65,
           clearProps: 'transform,opacity'
@@ -54,70 +49,67 @@
         0.48
       );
 
-    // Pulso ambiente suave no sol de Vice City
-    gsap.to('.rk-hero-sun', {
+    // Pulso ambiente contínuo no sol
+    gsap.to('.hero-sun', {
       scale: 1.07,
-      opacity: 0.92,
+      opacity: 0.9,
       duration: 4.5,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut'
     });
 
-    // 3. Parallax multicamada no Hero com ScrollTrigger
+    // 3. Parallax multicamada no Hero + entradas no ScrollTrigger
     if (ScrollTrigger) {
-      gsap.to('.rk-hero-sun', {
+      gsap.to('.hero-sun', {
         yPercent: -26,
         ease: 'none',
         scrollTrigger: {
-          trigger: '.rk-hero',
+          trigger: '.hero',
           start: 'top top',
           end: 'bottom top',
           scrub: 1
         }
       });
 
-      gsap.to('.rk-hero-svg', {
+      gsap.to('.hero-art', {
         yPercent: 12,
         scale: 1.05,
         ease: 'none',
         scrollTrigger: {
-          trigger: '.rk-hero',
+          trigger: '.hero',
           start: 'top top',
           end: 'bottom top',
           scrub: 1
         }
       });
 
-      gsap.to('.rk-hero-content', {
+      gsap.to('.hero-content', {
         y: -48,
         opacity: 0.2,
         ease: 'none',
         scrollTrigger: {
-          trigger: '.rk-hero',
+          trigger: '.hero',
           start: 'top top',
           end: 'bottom top',
           scrub: 1
         }
       });
 
-      // 4. Palco ao Vivo (#ao-vivo)
-      gsap.from('.rk-stage', {
-        y: 44,
-        scale: 0.98,
+      gsap.from('.queue-panel', {
+        y: 32,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.75,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: '#ao-vivo',
-          start: 'top 82%',
+          trigger: '.queue-panel',
+          start: 'top 88%',
           once: true
         }
       });
 
-      // 5. Grade dos 5 Planos (#planos) com stagger cinematográfico
-      gsap.from('.rk-plans .rk-card', {
+      gsap.from('.plans .plan', {
         y: 48,
         opacity: 0,
         duration: 0.72,
@@ -125,14 +117,13 @@
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: '.rk-plans',
+          trigger: '.plans',
           start: 'top 84%',
           once: true
         }
       });
 
-      // 6. Passos "Como Funciona"
-      gsap.from('.rk-steps .rk-step', {
+      gsap.from('.steps .step', {
         y: 36,
         opacity: 0,
         duration: 0.7,
@@ -140,14 +131,13 @@
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: '.rk-steps',
-          start: 'top 85%',
+          trigger: '.steps',
+          start: 'top 86%',
           once: true
         }
       });
 
-      // 7. Banner CTA final
-      gsap.from('.rk-banner', {
+      gsap.from('.cta-banner', {
         y: 36,
         scale: 0.98,
         opacity: 0,
@@ -155,14 +145,14 @@
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: '.rk-banner',
+          trigger: '.cta-banner',
           start: 'top 88%',
           once: true
         }
       });
     }
 
-    // 8. Animação suave ao abrir qualquer modal (observa remoção da classe .hidden)
+    // 4. Animação suave ao abrir modais
     const modals = document.querySelectorAll('.modal');
     if (modals.length && typeof MutationObserver !== 'undefined') {
       const mo = new MutationObserver((mutations) => {

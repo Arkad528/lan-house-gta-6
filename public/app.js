@@ -254,7 +254,7 @@
     }
     box.classList.remove('hidden');
     if (state.soundAlertEnabled) {
-      $('o-sound-prompt-text').textContent = 'Aviso sonoro ativado! Pode assistir à live tranquilo — vamos tocar um alerta quando for a sua vez.';
+      $('o-sound-prompt-text').textContent = 'Aviso sonoro ativado! Pode deixar esta aba aberta tranquilo — vamos tocar um alerta quando for a sua vez.';
       $('btn-sound-enable').textContent = '🔔 Testar som';
       $('btn-sound-dismiss').textContent = 'Desativar';
     } else {
@@ -357,10 +357,14 @@
     const pub = state.pub;
     if (!pub) return;
 
-    $('live-stream-title').textContent = pub.streamTitle || 'Sessão GTA VI';
+    const liveTitle = $('live-stream-title');
+    if (liveTitle) liveTitle.textContent = pub.streamTitle || 'Sessão GTA VI';
     const iframe = $('ps5-live-iframe');
-    if (pub.streamSourceUrl && iframe.getAttribute('src') !== pub.streamSourceUrl) iframe.setAttribute('src', pub.streamSourceUrl);
-    $('stat-viewers').textContent = pub.viewersCount || 1;
+    if (iframe && pub.streamSourceUrl && iframe.getAttribute('src') !== pub.streamSourceUrl) {
+      iframe.setAttribute('src', pub.streamSourceUrl);
+    }
+    const viewersEl = $('stat-viewers');
+    if (viewersEl) viewersEl.textContent = pub.viewersCount || 1;
 
     const q = pub.queueSummary || { peopleAheadCount: 0, queueOnlyCount: 0, estimatedWaitMinutesForNewPlayer: 0, items: [] };
     const badge = $('queue-badge');
