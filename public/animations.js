@@ -36,11 +36,10 @@
       });
     }
 
-    // 3. Hero Intro cinematográfico (vídeo + emblema VI centralizado + título + CTAs)
+    // 3. Hero Intro cinematográfico (emblema VI centralizado + título + CTAs)
     const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     heroTl
       .from('.hero-video-wrap', { scale: 1.08, duration: 1.4 }, 0)
-      .to('.hero-video', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 2.2)
       .from('.vi-emblem', { scale: 0.78, y: 28, opacity: 0, duration: 0.95 }, 0.12)
       .from(
         ['.eyebrow-hero', '.hero-copy h1', '.hero-sub', '.hero-actions .btn'],
@@ -247,9 +246,74 @@
     }
   }
 
+  // Controle de visibilidade do vídeo de fundo: só revela quando o YouTube já está tocando (sem botões |< || >|)
+  function initHeroVideoShield() {
+    const iframe = document.getElementById('hero-yt-video');
+    if (!iframe) return;
+    const ytOrigin = 'https://www.youtube-nocookie.com';
+    let showTimer = null;
+
+    const hideVideo = () => {
+      clearTimeout(showTimer);
+      showTimer = null;
+      if (window.gsap) window.gsap.to(iframe, { opacity: 0, duration: 0.35, overwrite: 'auto' });
+      else iframe.style.opacity = '0';
+    };
+
+    const showVideoDelayed = () => {
+      if (showTimer) return;
+      // Aguarda 1.6s após o estado PLAYING para garantir que o HUD do YouTube já sumiu
+      showTimer = setTimeout(() => {
+        if (window.gsap) window.gsap.to(iframe, { opacity: 1, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
+        else iframe.style.opacity = '1';
+      }, 1600);
+    };
+
+    const subscribe = () => {
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), ytOrigin);
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }),
+          ytOrigin
+        );
+      } catch {}
+    };
+
+    iframe.addEventListener('load', () => {
+      subscribe();
+      setTimeout(subscribe, 600);
+    });
+    setTimeout(subscribe, 500);
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== ytOrigin || typeof e.data !== 'string') return;
+      let payload;
+      try {
+        payload = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      const state =
+        payload && payload.event === 'onStateChange'
+          ? payload.info
+          : payload && payload.event === 'infoDelivery' && payload.info && typeof payload.info.playerState === 'number'
+          ? payload.info.playerState
+          : null;
+      if (state === 1) {
+        showVideoDelayed();
+      } else if (state !== null && state !== 1) {
+        hideVideo();
+      }
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAnimations);
+    document.addEventListener('DOMContentLoaded', () => {
+      initHeroVideoShield();
+      initAnimations();
+    });
   } else {
+    initHeroVideoShield();
     initAnimations();
   }
 })();
