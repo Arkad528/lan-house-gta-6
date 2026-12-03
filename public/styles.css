@@ -2056,3 +2056,33 @@ a {
     padding: 22px;
   }
 }
+
+.req-note {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #fce6c4;
+  background: rgba(248, 213, 163, 0.1);
+  border: 1px solid rgba(248, 213, 163, 0.42);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.req-note strong {
+  display: block;
+  color: var(--peach);
+  margin-bottom: 5px;
+}
+
+.req-note ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.req-note li strong {
+  display: inline;
+  margin: 0;
+  color: #ffffff;
+}
