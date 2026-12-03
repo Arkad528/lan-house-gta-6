@@ -3,205 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>playgta6 — Jogue GTA VI no PS5 por hora</title>
-  <meta name="description" content="Assista ao vivo e assuma o controle do PS5 para jogar GTA VI. Pague por tempo via PIX ou Crypto." />
-  <meta name="theme-color" content="#0a0612" />
+  <title>playgta6 — Jogue GTA VI no PS5 ao Vivo</title>
+  <meta name="description" content="Assista ao vivo e assuma o controle do PS5 para jogar GTA VI. Teste 5 minutos grátis ou jogue por hora via PIX." />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
-  <header class="container site-header">
-    <button type="button" class="btn btn-secondary" id="btn-open-login">Entrar</button>
+<body class="rk-body">
+  <!-- Navbar estilo Rockstar Games (overlay transparente sobre o hero) -->
+  <header class="rk-nav">
+    <div class="rk-nav-inner">
+      <a href="#" class="rk-brand" aria-label="playgta6">
+        <span class="rk-brand-mark">VI</span>
+        <span class="rk-brand-text">PLAYGTA6</span>
+      </a>
 
-    <div class="user-chip hidden" id="user-chip">
-      <img class="avatar hidden" id="user-avatar-img" alt="" referrerpolicy="no-referrer" />
-      <span class="avatar avatar-fallback" id="user-avatar-fallback">J</span>
-      <div class="user-chip-meta">
-        <strong id="user-name">Jogador</strong>
-        <small id="user-provider">Discord</small>
+      <nav class="rk-nav-links" aria-label="Navegação principal">
+        <a href="#ao-vivo">Ao Vivo</a>
+        <a href="#planos">Planos</a>
+        <a href="#como-funciona">Como Funciona</a>
+      </nav>
+
+      <div class="rk-nav-actions">
+        <button type="button" class="btn btn-rk-outline btn-sm" data-open-checkout>Jogar Agora</button>
+        <button type="button" class="btn btn-rk-ghost btn-sm" id="btn-open-login">Entrar</button>
+
+        <div class="user-chip hidden" id="user-chip">
+          <img class="avatar hidden" id="user-avatar-img" alt="" referrerpolicy="no-referrer" />
+          <span class="avatar avatar-fallback" id="user-avatar-fallback">J</span>
+          <div class="user-chip-meta">
+            <strong id="user-name">Jogador</strong>
+            <small id="user-provider">Discord</small>
+          </div>
+          <button type="button" class="btn-link" id="btn-logout">Sair</button>
+        </div>
       </div>
-      <button type="button" class="btn-link" id="btn-logout">Sair</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Transmissão ao vivo -->
-    <section class="stage reveal" aria-label="Transmissão ao vivo do PS5">
-      <div class="stage-head">
-        <div class="stage-title">
-          <span class="live-badge"><span class="dot"></span>AO VIVO</span>
-          <h1 id="live-stream-title">Sessão GTA VI • PS5 #01</h1>
+  <!-- Hero Full-Bleed estilo Rockstar Games / Grand Theft Auto VI -->
+  <section class="rk-hero" aria-label="Grand Theft Auto VI — Jogue no PS5 ao Vivo">
+    <div class="rk-hero-art" aria-hidden="true">
+      <div class="rk-hero-sky"></div>
+      <div class="rk-hero-sun"></div>
+      <!-- Silhueta de Vice City + Palmeiras (SVG vetorial, 100% compatível com CSP) -->
+      <svg class="rk-hero-svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a122e" stop-opacity="0" />
+            <stop offset="68%" stop-color="#1c1330" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#0b0b0b" stop-opacity="1" />
+          </linearGradient>
+          <linearGradient id="cityGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4e326d" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#120c1f" stop-opacity="0.95" />
+          </linearGradient>
+        </defs>
+        <!-- Horizonte urbano Vice City -->
+        <path fill="url(#cityGrad)" d="M0 560 L0 470 L48 470 L48 430 L96 430 L96 485 L145 485 L145 395 L195 395 L195 460 L248 460 L248 360 L292 360 L292 420 L338 420 L338 495 L410 495 L410 445 L465 445 L465 510 L555 510 L555 465 L620 465 L620 520 L760 520 L760 470 L830 470 L830 415 L888 415 L888 495 L965 495 L965 375 L1032 375 L1032 435 L1086 435 L1086 320 L1152 320 L1152 440 L1215 440 L1215 355 L1285 355 L1285 455 L1360 455 L1360 415 L1440 415 L1440 720 L0 720 Z" />
+        <!-- Palmeira Esquerda -->
+        <g fill="#2b1942" opacity="0.72">
+          <path d="M90 720 C115 540, 128 380, 145 215 L168 220 C152 390, 142 545, 130 720 Z" />
+          <path d="M155 218 C75 180, 18 205, -20 260 C35 232, 85 225, 148 232 Z" />
+          <path d="M155 212 C88 135, 18 118, -30 148 C34 148, 92 172, 148 222 Z" />
+          <path d="M156 210 C128 118, 72 68, 12 65 C70 92, 118 142, 150 218 Z" />
+          <path d="M160 212 C210 135, 295 112, 365 142 C295 148, 225 170, 165 224 Z" />
+          <path d="M162 222 C238 192, 322 212, 378 272 C310 245, 240 232, 165 234 Z" />
+          <path d="M160 230 C215 245, 275 295, 305 362 C258 310, 210 272, 158 242 Z" />
+        </g>
+        <!-- Palmeira Direita -->
+        <g fill="#2b1942" opacity="0.72">
+          <path d="M1355 720 C1330 555, 1320 400, 1300 245 L1278 250 C1295 408, 1305 560, 1318 720 Z" />
+          <path d="M1288 248 C1365 212, 1425 238, 1465 292 C1412 264, 1360 256, 1296 262 Z" />
+          <path d="M1288 242 C1352 165, 1420 148, 1472 178 C1408 178, 1352 202, 1296 252 Z" />
+          <path d="M1286 240 C1314 148, 1370 98, 1430 95 C1372 122, 1324 172, 1292 248 Z" />
+          <path d="M1282 242 C1232 165, 1148 142, 1078 172 C1148 178, 1218 200, 1277 254 Z" />
+          <path d="M1280 252 C1204 222, 1120 242, 1064 302 C1132 275, 1202 262, 1277 264 Z" />
+        </g>
+        <!-- Aves no horizonte -->
+        <g stroke="#2c1a43" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.6">
+          <path d="M510 220 Q522 208 534 220 Q546 208 558 220" />
+          <path d="M548 245 Q557 236 566 245 Q575 236 584 245" />
+        </g>
+        <rect x="0" y="0" width="1440" height="720" fill="url(#skyFade)" />
+      </svg>
+    </div>
+
+    <div class="rk-container rk-hero-content">
+      <div class="rk-hero-lockup">
+        <!-- Emblema VI estilo Rockstar -->
+        <div class="rk-vi-emblem" aria-hidden="true">
+          <svg viewBox="0 0 180 140" class="rk-vi-svg">
+            <defs>
+              <linearGradient id="viStroke" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="55%" stop-color="#f9b4c4" />
+                <stop offset="100%" stop-color="#f8d5a3" />
+              </linearGradient>
+            </defs>
+            <polygon points="10,12 52,12 78,86 104,12 146,12 96,130 60,130" fill="rgba(255,255,255,0.12)" stroke="url(#viStroke)" stroke-width="5" stroke-linejoin="miter" />
+            <rect x="138" y="12" width="32" height="118" fill="rgba(255,255,255,0.12)" stroke="url(#viStroke)" stroke-width="5" />
+          </svg>
         </div>
-        <div class="stage-stats">
-          <span class="pill" id="stat-player">Console livre</span>
-          <span class="pill"><b id="stat-viewers">1</b>&nbsp;assistindo</span>
+
+        <div class="rk-hero-copy">
+          <span class="rk-eyebrow">GRAND THEFT AUTO VI · PS5 AO VIVO</span>
+          <h1>Disponível Agora</h1>
+          <p class="rk-hero-sub">Assista ao vivo e assuma o controle real do PS5 direto do navegador. Teste 5 minutos grátis ou escolha seu pacote via PIX.</p>
+          <div class="rk-hero-cta">
+            <button type="button" class="btn btn-rk-pink btn-lg" data-open-checkout>Jogar Agora</button>
+            <a href="#ao-vivo" class="btn btn-rk-outline btn-lg">Ver Transmissão</a>
+          </div>
         </div>
       </div>
 
-      <div class="screen" id="screen">
-        <iframe
-          id="ps5-live-iframe"
-          src="https://www.youtube.com/embed/QdBZY2fkU-0?autoplay=1&mute=1&loop=1&playlist=QdBZY2fkU-0&controls=1&rel=0"
-          title="Transmissão ao vivo do PS5"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowfullscreen
-        ></iframe>
+      <!-- Barra de status ao vivo no rodapé direito do hero -->
+      <div class="rk-hero-status">
+        <span class="live-badge"><span class="dot"></span>AO VIVO</span>
+        <span class="pill rk-pill" id="stat-player">Console livre</span>
+        <span class="pill rk-pill"><b id="stat-viewers">1</b>&nbsp;assistindo</span>
       </div>
+    </div>
+  </section>
 
-      <div class="queue">
-        <div class="queue-row">
-          <div class="queue-info">
-            <span class="pill pill-green" id="queue-badge">Fila zero</span>
-            <div class="queue-text">
-              <strong id="queue-headline">Ninguém na frente. Pagou, jogou.</strong>
-              <small id="queue-sub">Seu tempo só começa a contar quando o controle for liberado para você.</small>
+  <main class="rk-main">
+    <!-- Seção 1: Transmissão ao Vivo + Fila (estilo Newswire / Spotlight da Rockstar) -->
+    <section class="rk-section" id="ao-vivo" aria-label="Transmissão ao vivo do PS5">
+      <div class="rk-container">
+        <div class="rk-sec-head reveal">
+          <div>
+            <span class="rk-sec-eyebrow">PS5 #01 · STREAM EM TEMPO REAL</span>
+            <h2 id="live-stream-title">Sessão GTA VI • PS5 #01</h2>
+          </div>
+          <a href="#planos" class="rk-sec-link">Ver planos ↗</a>
+        </div>
+
+        <div class="rk-stage reveal">
+          <div class="screen rk-screen" id="screen">
+            <iframe
+              id="ps5-live-iframe"
+              src="https://www.youtube.com/embed/QdBZY2fkU-0?autoplay=1&mute=1&loop=1&playlist=QdBZY2fkU-0&controls=1&rel=0"
+              title="Transmissão ao vivo do PS5"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="queue rk-queue">
+            <div class="queue-row">
+              <div class="queue-info">
+                <span class="pill pill-green" id="queue-badge">Fila zero</span>
+                <div class="queue-text">
+                  <strong id="queue-headline">Ninguém na frente. Pagou, jogou.</strong>
+                  <small id="queue-sub">Seu tempo só começa a contar quando o controle for liberado para você.</small>
+                </div>
+              </div>
+              <div class="queue-wait">
+                <small>Espera estimada</small>
+                <strong id="queue-wait">Imediato</strong>
+              </div>
+              <button type="button" class="btn btn-rk-pink" data-open-checkout>Assumir Controle</button>
             </div>
+            <div class="queue-list hidden" id="queue-list"></div>
           </div>
-          <div class="queue-wait">
-            <small>Espera estimada</small>
-            <strong id="queue-wait">Imediato</strong>
-          </div>
-          <button type="button" class="btn btn-primary" data-open-checkout>Jogar agora</button>
         </div>
-        <div class="queue-list hidden" id="queue-list"></div>
       </div>
     </section>
 
-    <!-- Planos -->
-    <section class="section" id="planos">
-      <div class="section-head reveal">
-        <span class="eyebrow">Planos</span>
-        <h2>Escolha seu tempo e <span class="grad">jogue GTA VI agora</span></h2>
-        <p>Avulso a R$ 22,98/h. Quanto maior o pacote, mais minutos grátis e menor o valor por hora.</p>
-        <div class="segmented" role="group" aria-label="Forma de pagamento">
-          <button type="button" class="seg active" id="toggle-pix">PIX</button>
-          <button type="button" class="seg is-disabled" id="toggle-crypto" disabled>Crypto <span class="seg-tag seg-soon">Em breve</span></button>
+    <!-- Seção 2: Planos (estilo "Jump Into Grand Theft Auto VI" da Rockstar) -->
+    <section class="rk-section" id="planos">
+      <div class="rk-container">
+        <div class="rk-sec-head rk-sec-head-plans reveal">
+          <div>
+            <span class="rk-sec-eyebrow">MERGULHE EM LEONIDA</span>
+            <h2>Escolha seu tempo no PS5</h2>
+            <p class="rk-sec-sub">Avulso a R$ 22,98/h. Quanto maior o pacote, mais horas grátis e menor o valor por hora.</p>
+          </div>
+          <div class="segmented rk-segmented" role="group" aria-label="Forma de pagamento">
+            <button type="button" class="seg active" id="toggle-pix">PIX</button>
+            <button type="button" class="seg is-disabled" id="toggle-crypto" disabled>Crypto <span class="seg-tag seg-soon">Em breve</span></button>
+          </div>
         </div>
-      </div>
 
-      <div class="plans">
-        <article class="plan reveal" data-pkg="trial_5m">
-          <div class="plan-top">
-            <span class="plan-tag">Acesso gratuito</span>
-            <h3>Teste Grátis</h3>
-            <span class="plan-duration">5 minutos</span>
-          </div>
-          <div class="plan-price">
-            <span class="plan-old">&nbsp;</span>
-            <span class="plan-amount" data-price="trial_5m">Grátis</span>
-            <span class="plan-rate good">1 teste grátis por conta</span>
-          </div>
-          <ul class="plan-features">
-            <li>5 minutos de controle ao vivo</li>
-            <li>Liberação imediata sem PIX</li>
-          </ul>
-          <button type="button" class="btn btn-outline btn-block" data-select-pkg="trial_5m">Testar 5 min grátis</button>
-        </article>
+        <div class="plans rk-plans">
+          <article class="plan rk-card reveal" data-pkg="trial_5m">
+            <div class="plan-top">
+              <span class="plan-tag">Acesso gratuito</span>
+              <h3>Teste Grátis</h3>
+              <span class="plan-duration">5 minutos</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-old">&nbsp;</span>
+              <span class="plan-amount" data-price="trial_5m">Grátis</span>
+              <span class="plan-rate good">1 teste grátis por conta</span>
+            </div>
+            <ul class="plan-features">
+              <li>5 minutos de controle ao vivo</li>
+              <li>Liberação imediata sem PIX</li>
+            </ul>
+            <button type="button" class="btn btn-rk-outline btn-block" data-select-pkg="trial_5m">Testar 5 min grátis</button>
+          </article>
 
-        <article class="plan reveal" data-pkg="hour_1h">
-          <div class="plan-top">
-            <span class="plan-tag">Tarifa padrão</span>
-            <h3>Sessão 1 Hora</h3>
-            <span class="plan-duration">60 minutos</span>
-          </div>
-          <div class="plan-price">
-            <span class="plan-old">&nbsp;</span>
-            <span class="plan-amount" data-price="hour_1h">R$ 22,98</span>
-            <span class="plan-rate">R$ 22,98/h</span>
-          </div>
-          <ul class="plan-features">
-            <li>60 minutos de sessão contínua</li>
-          </ul>
-          <p class="plan-nudge">Por <strong>+R$ 22,37</strong> o Combo 2h15 te dá mais que o dobro do tempo, com 15 min grátis.</p>
-          <button type="button" class="btn btn-outline btn-block" data-select-pkg="hour_1h">Jogar 1 hora</button>
-        </article>
+          <article class="plan rk-card reveal" data-pkg="hour_1h">
+            <div class="plan-top">
+              <span class="plan-tag">Tarifa padrão</span>
+              <h3>Sessão 1 Hora</h3>
+              <span class="plan-duration">60 minutos</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-old">&nbsp;</span>
+              <span class="plan-amount" data-price="hour_1h">R$ 22,98</span>
+              <span class="plan-rate">R$ 22,98/h</span>
+            </div>
+            <ul class="plan-features">
+              <li>60 minutos de sessão contínua</li>
+            </ul>
+            <p class="plan-nudge">Por <strong>+R$ 22,37</strong> o Combo 2h15 te dá mais que o dobro do tempo, com 15 min grátis.</p>
+            <button type="button" class="btn btn-rk-outline btn-block" data-select-pkg="hour_1h">Jogar 1 hora</button>
+          </article>
 
-        <article class="plan plan-featured reveal" data-pkg="combo_2h">
-          <span class="plan-ribbon">Mais vendido</span>
-          <div class="plan-top">
-            <span class="plan-tag gold">Combo Heist Leonida</span>
-            <h3>Combo 2h15</h3>
-            <span class="plan-duration">2 horas + 15 min grátis</span>
-          </div>
-          <div class="plan-price">
-            <span class="plan-old">R$ 51,71</span>
-            <span class="plan-amount" data-price="combo_2h">R$ 45,35</span>
-            <span class="plan-rate good">R$ 20,16/h</span>
-            <span class="plan-save">Economize R$ 6,36</span>
-          </div>
-          <ul class="plan-features">
-            <li>2h15 de jogo com 15 min de bônus</li>
-            <li>12,3% de desconto sobre o avulso</li>
-            <li>Tempo ideal para fechar missões</li>
-          </ul>
-          <button type="button" class="btn btn-primary btn-block" data-select-pkg="combo_2h">Jogar Combo 2h15</button>
-        </article>
+          <article class="plan rk-card plan-featured reveal" data-pkg="combo_2h">
+            <span class="plan-ribbon">Mais vendido</span>
+            <div class="plan-top">
+              <span class="plan-tag pink">Combo Heist Leonida</span>
+              <h3>Combo 2h15</h3>
+              <span class="plan-duration">2 horas + 15 min grátis</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-old">R$ 51,71</span>
+              <span class="plan-amount" data-price="combo_2h">R$ 45,35</span>
+              <span class="plan-rate good">R$ 20,16/h</span>
+              <span class="plan-save">Economize R$ 6,36</span>
+            </div>
+            <ul class="plan-features">
+              <li>2h15 de jogo com 15 min de bônus</li>
+              <li>12,3% de desconto sobre o avulso</li>
+              <li>Tempo ideal para fechar missões</li>
+            </ul>
+            <button type="button" class="btn btn-rk-pink btn-block" data-select-pkg="combo_2h">Jogar Combo 2h15</button>
+          </article>
 
-        <article class="plan reveal" data-pkg="pass_4h">
-          <div class="plan-top">
-            <span class="plan-tag cyan">Maior economia</span>
-            <h3>Passaporte 4h45</h3>
-            <span class="plan-duration">4 horas + 45 min grátis</span>
-          </div>
-          <div class="plan-price">
-            <span class="plan-old">R$ 109,16</span>
-            <span class="plan-amount" data-price="pass_4h">R$ 87,78</span>
-            <span class="plan-rate good">R$ 18,48/h</span>
-            <span class="plan-save">Economize R$ 21,38</span>
-          </div>
-          <ul class="plan-features">
-            <li>4h45 de jogo com 45 min de bônus</li>
-            <li>19,6% de desconto sobre o avulso</li>
-            <li>Ótimo custo-benefício para maratonas</li>
-          </ul>
-          <button type="button" class="btn btn-outline btn-block" data-select-pkg="pass_4h">Jogar 4h45</button>
-        </article>
+          <article class="plan rk-card reveal" data-pkg="pass_4h">
+            <div class="plan-top">
+              <span class="plan-tag">Maior economia</span>
+              <h3>Passaporte 4h45</h3>
+              <span class="plan-duration">4 horas + 45 min grátis</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-old">R$ 109,16</span>
+              <span class="plan-amount" data-price="pass_4h">R$ 87,78</span>
+              <span class="plan-rate good">R$ 18,48/h</span>
+              <span class="plan-save">Economize R$ 21,38</span>
+            </div>
+            <ul class="plan-features">
+              <li>4h45 de jogo com 45 min de bônus</li>
+              <li>19,6% de desconto sobre o avulso</li>
+              <li>Ótimo custo-benefício para maratonas</li>
+            </ul>
+            <button type="button" class="btn btn-rk-outline btn-block" data-select-pkg="pass_4h">Jogar 4h45</button>
+          </article>
 
-        <article class="plan plan-vip reveal" data-pkg="pass_8h">
-          <span class="plan-ribbon plan-ribbon-vip">★ Save Próprio</span>
-          <div class="plan-top">
-            <span class="plan-tag gold">Edição VIP</span>
-            <h3>Maratona 10h</h3>
-            <span class="plan-duration">8 horas + 2 horas grátis</span>
-          </div>
-          <div class="plan-price">
-            <span class="plan-old">R$ 229,80</span>
-            <span class="plan-amount" data-price="pass_8h">R$ 166,57</span>
-            <span class="plan-rate good">R$ 16,66/h</span>
-            <span class="plan-save">Economize R$ 63,23</span>
-          </div>
-          <div class="plan-save-perk">
-            <strong>💾 SAVE PRÓPRIO INCLUSO</strong>
-            <small>Seu progresso salvo só pra você continuar sua história!</small>
-          </div>
-          <ul class="plan-features">
-            <li>10h de jogo com 2 horas de bônus</li>
-            <li>27,5% de desconto sobre o avulso</li>
-            <li>Menor valor por hora do site</li>
-          </ul>
-          <button type="button" class="btn btn-primary btn-block" data-select-pkg="pass_8h">Jogar 10h + Save</button>
-        </article>
+          <article class="plan rk-card plan-vip reveal" data-pkg="pass_8h">
+            <span class="plan-ribbon plan-ribbon-vip">★ Save Próprio</span>
+            <div class="plan-top">
+              <span class="plan-tag gold">Edição VIP</span>
+              <h3>Maratona 10h</h3>
+              <span class="plan-duration">8 horas + 2 horas grátis</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-old">R$ 229,80</span>
+              <span class="plan-amount" data-price="pass_8h">R$ 166,57</span>
+              <span class="plan-rate good">R$ 16,66/h</span>
+              <span class="plan-save">Economize R$ 63,23</span>
+            </div>
+            <div class="plan-save-perk">
+              <strong>💾 SAVE PRÓPRIO INCLUSO</strong>
+              <small>Seu progresso salvo só pra você continuar sua história!</small>
+            </div>
+            <ul class="plan-features">
+              <li>10h de jogo com 2 horas de bônus</li>
+              <li>27,5% de desconto sobre o avulso</li>
+              <li>Menor valor por hora do site</li>
+            </ul>
+            <button type="button" class="btn btn-rk-peach btn-block" data-select-pkg="pass_8h">Jogar 10h + Save</button>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="cta reveal">
-      <div>
-        <span class="eyebrow">Liberação automática</span>
-        <h2 id="cta-title">Combo Heist Leonida (2h15) por R$ 45,35</h2>
-        <p>Pagou, recebeu o PIN e o link de acesso. Se houver fila, você entra assim que chegar a sua vez.</p>
+    <!-- Seção 3: Como Funciona (faixa editorial 3 colunas estilo Rockstar) -->
+    <section class="rk-section rk-section-steps" id="como-funciona">
+      <div class="rk-container">
+        <div class="rk-sec-head reveal">
+          <div>
+            <span class="rk-sec-eyebrow">COMO FUNCIONA</span>
+            <h2>Do navegador direto para o controle</h2>
+          </div>
+        </div>
+
+        <div class="rk-steps">
+          <article class="rk-step reveal">
+            <span class="rk-step-num">01</span>
+            <h3>Conecte sua conta</h3>
+            <p>Entre em 1 clique com Discord ou Google para vincular seu tempo, acompanhar a fila e receber seu acesso.</p>
+          </article>
+          <article class="rk-step reveal">
+            <span class="rk-step-num">02</span>
+            <h3>Teste grátis ou pague no PIX</h3>
+            <p>Experimente 5 minutos grátis ou gere o QR Code PIX com confirmação automática em segundos.</p>
+          </article>
+          <article class="rk-step reveal">
+            <span class="rk-step-num">03</span>
+            <h3>Assuma o PS5 ao vivo</h3>
+            <p>Na sua vez, o PIN e o link de conexão aparecem na tela com aviso sonoro. Seu tempo só conta quando liberar.</p>
+          </article>
+        </div>
       </div>
-      <button type="button" class="btn btn-primary btn-lg" data-open-checkout>Jogar GTA VI agora</button>
+    </section>
+
+    <!-- Seção 4: Banner CTA estilo Rockstar Propaganda / Spotlight -->
+    <section class="rk-section">
+      <div class="rk-container">
+        <div class="rk-banner reveal">
+          <div class="rk-banner-copy">
+            <span class="rk-sec-eyebrow">LIBERAÇÃO AUTOMÁTICA</span>
+            <h2 id="cta-title">Combo Heist Leonida (2h15) por R$ 45,35</h2>
+            <p>Pagou, recebeu o PIN e o link de acesso. Se houver fila, você entra por ordem de chegada com aviso sonoro.</p>
+          </div>
+          <button type="button" class="btn btn-rk-pink btn-lg" data-open-checkout>Jogar GTA VI agora</button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="container site-footer">
-    playgta6 · Pagamentos via PIX e Crypto · Seu tempo começa quando o controle é liberado
+  <!-- Footer minimalista 3 níveis estilo Rockstar Games -->
+  <footer class="rk-footer">
+    <div class="rk-container rk-footer-inner">
+      <div class="rk-footer-top">
+        <div class="rk-footer-links">
+          <a href="#ao-vivo">Transmissão ao Vivo</a>
+          <a href="#planos">Planos e Preços</a>
+          <a href="#como-funciona">Como Funciona</a>
+        </div>
+        <span class="rk-footer-locale">Português (BR)</span>
+      </div>
+      <div class="rk-footer-bottom">
+        <span>playgta6 · Pagamentos via PIX · Crypto em breve · Seu tempo só começa quando o controle é liberado</span>
+        <span class="rk-footer-cities">VICE CITY &nbsp;·&nbsp; LEONIDA &nbsp;·&nbsp; PS5 LIVE</span>
+      </div>
+    </div>
   </footer>
 
-  <!-- Login -->
+  <!-- Modal: Login -->
   <div class="modal hidden" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="modal-card modal-sm">
       <div class="modal-head">
@@ -225,7 +380,7 @@
     </div>
   </div>
 
-  <!-- Checkout -->
+  <!-- Modal: Checkout -->
   <div class="modal hidden" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
     <div class="modal-card">
       <div class="modal-head">
@@ -314,12 +469,12 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-submit-order">Gerar pagamento</button>
+      <button type="button" class="btn btn-rk-pink btn-block btn-lg" id="btn-submit-order">Gerar pagamento</button>
       <p class="fine">Preço confirmado pelo servidor. Pedidos não pagos expiram em 30 minutos.</p>
     </div>
   </div>
 
-  <!-- Pedido / pagamento -->
+  <!-- Modal: Pedido / Pagamento -->
   <div class="modal hidden" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-title">
     <div class="modal-card">
       <div class="modal-head">
@@ -372,17 +527,16 @@
         <h4 id="o-status-title">Aguardando confirmação</h4>
         <p id="o-status-text">Assim que o pagamento for confirmado, seu acesso aparece aqui automaticamente.</p>
 
-        <!-- Prompt de aviso sonoro quando o jogador está na fila -->
         <div class="sound-prompt hidden" id="o-sound-prompt">
           <p id="o-sound-prompt-text">Quer receber um <strong>aviso sonoro</strong> assim que o PS5 ficar livre para você?</p>
           <div class="sound-prompt-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-sound-enable">🔔 Sim, me avise com som</button>
+            <button type="button" class="btn btn-rk-pink btn-sm" id="btn-sound-enable">🔔 Sim, me avise com som</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-sound-dismiss">Agora não</button>
           </div>
         </div>
 
         <div class="pin hidden" id="o-pin"></div>
-        <a class="btn btn-primary hidden" id="o-parsec" href="#" target="_blank" rel="noopener noreferrer">Abrir conexão com o PS5</a>
+        <a class="btn btn-rk-pink hidden" id="o-parsec" href="#" target="_blank" rel="noopener noreferrer">Abrir conexão com o PS5</a>
       </div>
 
       <button type="button" class="btn btn-secondary btn-block hidden" id="btn-demo-pay">Simular pagamento (modo teste)</button>

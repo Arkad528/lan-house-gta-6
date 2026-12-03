@@ -1690,3 +1690,682 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   ROCKSTAR GAMES / GRAND THEFT AUTO VI HOMEPAGE TEMPLATE
+   ========================================================= */
+body.rk-body {
+  background-color: #0b0b0b;
+  background-image: none;
+  color: #ffffff;
+}
+
+.rk-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Botões full-pill estilo Rockstar Games */
+.rk-body .btn {
+  border-radius: 9999px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.btn-rk-pink {
+  background: #f9b4c4;
+  color: #0b0b0b;
+  border: 1px solid #f9b4c4;
+  box-shadow: none;
+}
+
+.btn-rk-pink:hover:not(:disabled) {
+  background: #fbc8d4;
+  border-color: #fbc8d4;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(249, 180, 196, 0.22);
+}
+
+.btn-rk-peach {
+  background: #f8d5a3;
+  color: #0b0b0b;
+  border: 1px solid #f8d5a3;
+  box-shadow: none;
+}
+
+.btn-rk-peach:hover:not(:disabled) {
+  background: #fbe1bc;
+  border-color: #fbe1bc;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(248, 213, 163, 0.24);
+}
+
+.btn-rk-outline {
+  background: rgba(11, 11, 11, 0.32);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.btn-rk-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+}
+
+.btn-rk-ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.btn-rk-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Navbar overlay estilo Rockstar */
+.rk-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 72px;
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0.85) 0%, rgba(11, 11, 11, 0.48) 70%, rgba(11, 11, 11, 0) 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rk-nav-inner {
+  max-width: 1360px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.rk-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rk-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b0b0b;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.rk-brand-text {
+  font-size: 0.86rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rk-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.rk-nav-links a {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+  transition: color 0.16s ease;
+}
+
+.rk-nav-links a:hover {
+  color: #f9b4c4;
+}
+
+.rk-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rk-body .user-chip {
+  background: rgba(20, 20, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Hero Full-Bleed Vice City Sunset */
+.rk-hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: flex-end;
+  padding: 120px 0 64px;
+  overflow: hidden;
+  background: #1b122b;
+}
+
+.rk-hero-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rk-hero-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 62% 38%, rgba(248, 190, 148, 0.65) 0%, rgba(232, 142, 166, 0.42) 38%, rgba(98, 60, 132, 0.25) 72%, transparent 100%),
+    linear-gradient(180deg, #4b3169 0%, #86528d 28%, #d482a0 54%, #f0b199 72%, #3d2856 88%, #0b0b0b 100%);
+}
+
+.rk-hero-sun {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  right: 16%;
+  top: 16%;
+  background: radial-gradient(circle, rgba(255, 232, 198, 0.72) 0%, rgba(249, 180, 196, 0.34) 45%, transparent 72%);
+  filter: blur(8px);
+}
+
+.rk-hero-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rk-hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.rk-hero-lockup {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  max-width: 780px;
+}
+
+.rk-vi-emblem {
+  width: 152px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+}
+
+.rk-vi-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rk-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rk-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.rk-hero-copy h1 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.rk-hero-sub {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 520px;
+}
+
+.rk-hero-cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.rk-hero-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.rk-pill {
+  background: rgba(11, 11, 11, 0.62);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e6e6e6;
+  backdrop-filter: blur(8px);
+}
+
+/* Main editorial sections (#0b0b0b) */
+.rk-main {
+  background: #0b0b0b;
+}
+
+.rk-section {
+  padding: 64px 0;
+}
+
+.rk-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.rk-sec-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+  margin-bottom: 6px;
+}
+
+.rk-sec-head h2 {
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.rk-sec-sub {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: #a3a3a3;
+  max-width: 580px;
+}
+
+.rk-sec-link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.rk-sec-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffffff;
+}
+
+/* Palco ao vivo estilo Rockstar */
+.rk-stage {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.rk-screen {
+  max-height: 540px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #000000;
+}
+
+.rk-queue {
+  margin-top: 14px;
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.rk-body .queue-wait strong {
+  color: #f9b4c4;
+}
+
+/* Segmented PIX / Crypto */
+.rk-segmented {
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 0;
+}
+
+.rk-segmented .seg.active {
+  background: #ffffff;
+  color: #0b0b0b;
+}
+
+/* Cards de Planos estilo Rockstar Editorial */
+.rk-plans {
+  gap: 14px;
+}
+
+.rk-card {
+  background: #141414;
+  backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.rk-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+}
+
+.rk-card .plan-price {
+  background: #0d0d0d;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.rk-card .plan-tag {
+  color: #a3a3a3;
+}
+
+.rk-card .plan-tag.pink {
+  color: #f9b4c4;
+}
+
+.rk-card .plan-tag.gold {
+  color: #f8d5a3;
+}
+
+.rk-card .plan-duration {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d4;
+}
+
+.rk-card .plan-save {
+  background: rgba(249, 180, 196, 0.12);
+  color: #f9b4c4;
+}
+
+.rk-card .plan-features li::before {
+  color: #f9b4c4;
+}
+
+.rk-card.plan-featured {
+  background: #18141c;
+  border-color: rgba(249, 180, 196, 0.55);
+  box-shadow: none;
+}
+
+.rk-card.plan-featured .plan-ribbon {
+  background: #f9b4c4;
+  color: #0b0b0b;
+}
+
+.rk-card.is-selected {
+  border-color: #f9b4c4;
+  box-shadow: 0 0 0 1px #f9b4c4;
+}
+
+/* Card VIP 8h + 2h grátis + Save Próprio no estilo Rockstar */
+.rk-card.plan-vip {
+  background: linear-gradient(180deg, #1f1916 0%, #141414 100%);
+  border-color: rgba(248, 213, 163, 0.65);
+  box-shadow: 0 0 0 1px rgba(248, 213, 163, 0.2);
+}
+
+.rk-card.plan-vip:hover {
+  border-color: #f8d5a3;
+  box-shadow: 0 0 0 1px rgba(248, 213, 163, 0.55);
+}
+
+.rk-card.plan-vip .plan-ribbon-vip {
+  background: #f8d5a3;
+  color: #0b0b0b;
+  box-shadow: none;
+}
+
+.rk-card.plan-vip .plan-save-perk {
+  background: rgba(248, 213, 163, 0.12);
+  border: 1px solid rgba(248, 213, 163, 0.55);
+  box-shadow: none;
+}
+
+.rk-card.plan-vip .plan-save-perk strong {
+  color: #f8d5a3;
+}
+
+.rk-card.plan-vip .plan-save {
+  background: rgba(248, 213, 163, 0.14);
+  color: #f8d5a3;
+}
+
+.rk-card.plan-vip .plan-features li::before {
+  color: #f8d5a3;
+}
+
+/* Seção Como Funciona (3 colunas) */
+.rk-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.rk-step {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rk-step-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f9b4c4;
+}
+
+.rk-step h3 {
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+
+.rk-step p {
+  font-size: 0.88rem;
+  color: #a3a3a3;
+  line-height: 1.55;
+}
+
+/* Banner CTA estilo Rockstar */
+.rk-banner {
+  background: linear-gradient(135deg, #271a3b 0%, #5a346b 48%, #a15a82 100%);
+  border: 1px solid rgba(249, 180, 196, 0.25);
+  border-radius: 14px;
+  padding: 44px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.rk-banner-copy {
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rk-banner-copy .rk-sec-eyebrow {
+  color: #f9b4c4;
+  margin-bottom: 0;
+}
+
+.rk-banner-copy h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.rk-banner-copy p {
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* Footer minimalista Rockstar */
+.rk-footer {
+  background: #000000;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 44px 0 40px;
+  margin-top: 24px;
+}
+
+.rk-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.rk-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rk-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.rk-footer-links a {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #e5e5e5;
+  transition: color 0.15s;
+}
+
+.rk-footer-links a:hover {
+  color: #f9b4c4;
+}
+
+.rk-footer-locale {
+  font-size: 0.8rem;
+  color: #a3a3a3;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 6px 14px;
+  border-radius: 9999px;
+}
+
+.rk-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #7a7a7a;
+}
+
+.rk-footer-cities {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #a3a3a3;
+}
+
+/* Modais no tema Rockstar (#141414) */
+.rk-body .modal-card {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rk-body .plan-chip.is-active,
+.rk-body .choice.is-active {
+  border-color: #f9b4c4;
+  background: rgba(249, 180, 196, 0.1);
+}
+
+.rk-body .receipt,
+.rk-body .order-summary,
+.rk-body .status-box,
+.rk-body .account-box,
+.rk-body .bump {
+  background: #0d0d0d;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 900px) {
+  .rk-nav-links {
+    display: none;
+  }
+  .rk-steps {
+    grid-template-columns: 1fr;
+  }
+  .rk-hero {
+    min-height: 70vh;
+    padding: 108px 0 48px;
+  }
+  .rk-vi-emblem {
+    width: 108px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rk-container,
+  .rk-nav-inner {
+    padding: 0 16px;
+  }
+  .rk-hero-lockup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .rk-vi-emblem {
+    width: 88px;
+  }
+  .rk-nav-actions .btn-rk-outline {
+    display: none;
+  }
+  .rk-banner {
+    padding: 28px 22px;
+  }
+}
