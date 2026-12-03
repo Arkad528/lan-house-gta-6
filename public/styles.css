@@ -1773,9 +1773,15 @@ body.rk-body {
   right: 0;
   z-index: 60;
   height: 72px;
-  background: linear-gradient(180deg, rgba(11, 11, 11, 0.85) 0%, rgba(11, 11, 11, 0.48) 70%, rgba(11, 11, 11, 0) 100%);
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0.82) 0%, rgba(11, 11, 11, 0.4) 70%, rgba(11, 11, 11, 0) 100%);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+.rk-nav.is-scrolled {
+  background: rgba(11, 11, 11, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 .rk-nav-inner {
