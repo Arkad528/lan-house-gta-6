@@ -39,7 +39,8 @@
     // 3. Hero Intro cinematográfico (vídeo + emblema VI centralizado + título + CTAs)
     const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     heroTl
-      .from('.hero-video-wrap', { scale: 1.12, opacity: 0.35, duration: 1.4 }, 0)
+      .from('.hero-video-wrap', { scale: 1.08, duration: 1.4 }, 0)
+      .to('.hero-video', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 2.2)
       .from('.vi-emblem', { scale: 0.78, y: 28, opacity: 0, duration: 0.95 }, 0.12)
       .from(
         ['.eyebrow-hero', '.hero-copy h1', '.hero-sub', '.hero-actions .btn'],

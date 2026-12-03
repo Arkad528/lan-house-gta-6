@@ -481,9 +481,11 @@ a {
   left: 50%;
   width: max(100vw, 177.78vh);
   height: max(100vh, 56.25vw);
-  transform: translate(-50%, -50%) scale(1.06);
+  transform: translate(-50%, -50%) scale(1.24);
   border: 0;
   pointer-events: none;
+  user-select: none;
+  opacity: 0;
   filter: saturate(1.12) contrast(1.06);
 }
 
