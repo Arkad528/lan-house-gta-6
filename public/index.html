@@ -21,7 +21,6 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#fila">Status da Fila</a>
         <a href="#planos">Planos</a>
         <a href="#como-funciona">Como Funciona</a>
         <a href="#reembolso">Reembolso</a>
@@ -124,29 +123,6 @@
   </section>
 
   <main class="main">
-    <!-- Status da Fila em Tempo Real (compacto, sem player de vídeo) -->
-    <section class="section section-queue" id="fila" aria-label="Status do console e fila">
-      <div class="container">
-        <div class="queue-panel reveal">
-          <div class="queue-row">
-            <div class="queue-info">
-              <span class="pill pill-green" id="queue-badge">Fila zero</span>
-              <div class="queue-text">
-                <strong id="queue-headline">Ninguém na frente. Pagou, jogou.</strong>
-                <small id="queue-sub">Seu tempo só começa a contar quando o controle for liberado para você.</small>
-              </div>
-            </div>
-            <div class="queue-wait">
-              <small>Espera estimada</small>
-              <strong id="queue-wait">Imediato</strong>
-            </div>
-            <button type="button" class="btn btn-primary" data-open-checkout>Assumir Controle</button>
-          </div>
-          <div class="queue-list hidden" id="queue-list"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- Planos -->
     <section class="section" id="planos">
       <div class="container">
@@ -344,7 +320,6 @@
     <div class="container footer-inner">
       <div class="footer-top">
         <div class="footer-links">
-          <a href="#fila">Status da Fila</a>
           <a href="#planos">Planos e Preços</a>
           <a href="#como-funciona">Como Funciona</a>
           <a href="#reembolso">Política de Reembolso (Sem reembolso)</a>

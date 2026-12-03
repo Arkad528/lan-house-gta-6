@@ -374,68 +374,72 @@
     if (viewersEl) viewersEl.textContent = pub.viewersCount || 1;
 
     const q = pub.queueSummary || { peopleAheadCount: 0, queueOnlyCount: 0, estimatedWaitMinutesForNewPlayer: 0, items: [] };
+    const statPlayer = $('stat-player');
     const badge = $('queue-badge');
+    const headline = $('queue-headline');
+    const sub = $('queue-sub');
+    const waitEl = $('queue-wait');
     const list = $('queue-list');
     const note = $('checkout-queue-note');
 
     if (pub.emergencyOffline) {
-      $('stat-player').textContent = 'Sistema desligado';
-      badge.textContent = 'Fora do ar';
-      badge.className = 'pill pill-red';
-      $('queue-headline').textContent = 'Sistema temporariamente desligado.';
-      $('queue-sub').textContent = 'Novos acessos e pagamentos estão pausados no momento.';
-      $('queue-wait').textContent = 'Pausado';
-      note.textContent = 'Sistema temporariamente desligado.';
-      list.classList.add('hidden');
+      if (statPlayer) statPlayer.textContent = 'Sistema desligado';
+      if (badge) { badge.textContent = 'Fora do ar'; badge.className = 'pill pill-red'; }
+      if (headline) headline.textContent = 'Sistema temporariamente desligado.';
+      if (sub) sub.textContent = 'Novos acessos e pagamentos estão pausados no momento.';
+      if (waitEl) waitEl.textContent = 'Pausado';
+      if (note) note.textContent = 'Sistema temporariamente desligado.';
+      if (list) list.classList.add('hidden');
       return;
     }
 
     if (pub.consoleStatus === 'maintenance') {
-      $('stat-player').textContent = 'Em manutenção';
-      badge.textContent = 'Manutenção';
-      badge.className = 'pill pill-red';
-      $('queue-headline').textContent = 'Console em manutenção rápida.';
-      $('queue-sub').textContent = 'Você pode comprar agora e entrar na fila; o tempo só conta quando liberar.';
-      $('queue-wait').textContent = 'Pausado';
-      note.textContent = 'Console em manutenção. Seu pedido entra na fila.';
-      list.classList.add('hidden');
+      if (statPlayer) statPlayer.textContent = 'Em manutenção';
+      if (badge) { badge.textContent = 'Manutenção'; badge.className = 'pill pill-red'; }
+      if (headline) headline.textContent = 'Console em manutenção rápida.';
+      if (sub) sub.textContent = 'Você pode contratar agora e entrar na fila; o tempo só conta quando liberar.';
+      if (waitEl) waitEl.textContent = 'Pausado';
+      if (note) note.textContent = 'Console em manutenção. Seu pedido entra na fila.';
+      if (list) list.classList.add('hidden');
       return;
     }
 
     if (!pub.activePlayer) {
-      $('stat-player').textContent = 'Console livre';
-      badge.textContent = 'Fila zero';
-      badge.className = 'pill pill-green';
-      $('queue-headline').textContent = 'Ninguém na frente. Pagou, jogou.';
-      $('queue-sub').textContent = 'Seu tempo só começa a contar quando o controle for liberado para você.';
-      $('queue-wait').textContent = 'Imediato';
-      note.textContent = 'Entrada imediata, ninguém na fila.';
-      list.classList.add('hidden');
+      if (statPlayer) statPlayer.textContent = 'Console livre';
+      if (badge) { badge.textContent = 'Fila zero'; badge.className = 'pill pill-green'; }
+      if (headline) headline.textContent = 'Ninguém na frente. Pagou, jogou.';
+      if (sub) sub.textContent = 'Seu tempo só começa a contar quando o controle for liberado para você.';
+      if (waitEl) waitEl.textContent = 'Imediato';
+      if (note) note.textContent = 'Escolha por onde prefere chamar para liberar seu acesso ao PS5.';
+      if (list) list.classList.add('hidden');
       return;
     }
 
     const minsLeft = Math.max(1, Math.ceil(pub.activePlayer.remainingSeconds / 60));
-    $('stat-player').textContent = `Jogando: ${pub.activePlayer.name}`;
-    badge.textContent = `${q.peopleAheadCount} na frente`;
-    badge.className = 'pill pill-amber';
-    $('queue-headline').textContent =
-      q.queueOnlyCount > 0
-        ? `1 jogando e ${q.queueOnlyCount} na fila. Garanta o próximo lugar.`
-        : `1 jogador em sessão, termina em ~${minsLeft} min.`;
-    $('queue-sub').textContent = 'Ordem de chegada. Seu tempo só começa quando chegar a sua vez.';
-    $('queue-wait').textContent = `~${q.estimatedWaitMinutesForNewPlayer} min`;
-    note.textContent = `Você entra na fila na posição #${q.peopleAheadCount}. Espera estimada: ~${q.estimatedWaitMinutesForNewPlayer} min.`;
+    if (statPlayer) statPlayer.textContent = `Jogando: ${pub.activePlayer.name}`;
+    if (badge) { badge.textContent = `${q.peopleAheadCount} na frente`; badge.className = 'pill pill-amber'; }
+    if (headline) {
+      headline.textContent =
+        q.queueOnlyCount > 0
+          ? `1 jogando e ${q.queueOnlyCount} na fila. Garanta o próximo lugar.`
+          : `1 jogador em sessão, termina em ~${minsLeft} min.`;
+    }
+    if (sub) sub.textContent = 'Ordem de chegada. Seu tempo só começa quando chegar a sua vez.';
+    if (waitEl) waitEl.textContent = `~${q.estimatedWaitMinutesForNewPlayer} min`;
+    if (note) note.textContent = `Você entra na fila na posição #${q.peopleAheadCount}. Espera estimada: ~${q.estimatedWaitMinutesForNewPlayer} min.`;
 
-    list.replaceChildren();
-    const playing = el('div', 'queue-item is-playing');
-    playing.append(el('b', '', 'JOGANDO'), el('strong', '', pub.activePlayer.name), el('span', '', `libera em ~${minsLeft} min`));
-    list.append(playing);
-    (q.items || []).forEach((item) => {
-      const chip = el('div', 'queue-item');
-      chip.append(el('b', '', `#${item.position}`), el('strong', '', item.name), el('span', '', `${item.totalMinutes} min · entra em ~${item.estimatedWaitMinutes} min`));
-      list.append(chip);
-    });
-    list.classList.remove('hidden');
+    if (list) {
+      list.replaceChildren();
+      const playing = el('div', 'queue-item is-playing');
+      playing.append(el('b', '', 'JOGANDO'), el('strong', '', pub.activePlayer.name), el('span', '', `libera em ~${minsLeft} min`));
+      list.append(playing);
+      (q.items || []).forEach((item) => {
+        const chip = el('div', 'queue-item');
+        chip.append(el('b', '', `#${item.position}`), el('strong', '', item.name), el('span', '', `${item.totalMinutes} min · entra em ~${item.estimatedWaitMinutes} min`));
+        list.append(chip);
+      });
+      list.classList.remove('hidden');
+    }
   }
 
   function isCrypto() {

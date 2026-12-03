@@ -96,19 +96,6 @@
         }
       });
 
-      gsap.from('.queue-panel', {
-        y: 32,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.queue-panel',
-          start: 'top 88%',
-          once: true
-        }
-      });
-
       gsap.from('.plans .plan', {
         y: 48,
         opacity: 0,
