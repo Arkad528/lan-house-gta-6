@@ -388,7 +388,7 @@
     setTimeout(subscribe, 500);
 
     window.addEventListener('message', (e) => {
-      if (e.origin !== ytOrigin || typeof e.data !== 'string') return;
+      if (e.source !== iframe.contentWindow || e.origin !== ytOrigin || typeof e.data !== 'string') return;
       let payload;
       try {
         payload = JSON.parse(e.data);

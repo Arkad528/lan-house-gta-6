@@ -67,7 +67,9 @@ const ENV = {
   NOWPAYMENTS_IPN_SECRET: process.env.NOWPAYMENTS_IPN_SECRET || '',
   KV_REST_API_URL: (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '',
-  CONTACT_TELEGRAM_URL: process.env.CONTACT_TELEGRAM_URL || 'https://t.me/Lacocca5',
+  CONTACT_TELEGRAM_URL: /^https:\/\/t\.me\/[a-zA-Z0-9_]{3,64}$/.test(String(process.env.CONTACT_TELEGRAM_URL || '').trim())
+    ? String(process.env.CONTACT_TELEGRAM_URL).trim()
+    : 'https://t.me/Lacocca5',
   CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195738373').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
   TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.RENDER
@@ -407,6 +409,7 @@ function makeLimiter(windowMs, max) {
 }
 
 const globalLimiter = makeLimiter(60_000, 150);
+const authLimiter = makeLimiter(60_000, 20);
 const checkoutLimiter = makeLimiter(60_000, 10);
 const checkoutIpLimiter = makeLimiter(60_000, 15);
 const adminActionLimiter = makeLimiter(60_000, 60);
@@ -1084,6 +1087,7 @@ function securityHeaders(req, res) {
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.discordapp.com https://*.googleusercontent.com",
       "script-src 'self'",
+      "object-src 'none'",
       "connect-src 'self'",
       'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://vdo.ninja',
       "frame-ancestors 'none'",
@@ -1119,6 +1123,12 @@ function serveStatic(req, res, pathname, user) {
   const isAdminShortcut = normalizedUrlPath.toLowerCase() === '/admin' || normalizedUrlPath.toLowerCase() === '/admin/';
   let rel = normalizedUrlPath === '/' ? '/index.html' : normalizedUrlPath;
   if (isAdminShortcut) rel = '/admin.html';
+
+  // Bloqueia NTFS Alternate Data Streams (::$DATA), null bytes, espaços/pontos finais e caracteres especiais
+  if (!/^\/[a-zA-Z0-9/_-]+(?:\.[a-zA-Z0-9_-]+)+$/.test(rel)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end(req.method === 'HEAD' ? '' : '404 - Página não encontrada');
+  }
 
   const abs = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!abs.startsWith(PUBLIC_DIR + path.sep)) {
@@ -1183,6 +1193,7 @@ async function handler(req, res) {
     // ---------------- Auth ----------------
     const authMatch = p.match(/^\/auth\/(discord|google)(\/callback)?$/);
     if (req.method === 'GET' && authMatch) {
+      if (!authLimiter(ip)) return sendJson(res, 429, { error: 'Muitas tentativas de login. Aguarde 1 minuto.' });
       return authMatch[2]
         ? oauthCallback(req, res, authMatch[1], url.searchParams)
         : oauthStart(req, res, authMatch[1], url.searchParams.get('next'));

@@ -646,7 +646,8 @@
 
     const tgBtn = $('btn-contact-telegram');
     if (tgBtn) {
-      const baseTg = String(state.contacts.telegramUrl || 'https://t.me/Lacocca5').replace(/\/+$/, '');
+      const rawTg = String(state.contacts.telegramUrl || 'https://t.me/Lacocca5').replace(/\/+$/, '');
+      const baseTg = /^https:\/\/t\.me\/[a-zA-Z0-9_]{3,64}$/.test(rawTg) ? rawTg : 'https://t.me/Lacocca5';
       tgBtn.href = `${baseTg}?text=${encMsg}`;
     }
   }
