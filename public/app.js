@@ -76,6 +76,7 @@
     pollTimer: null,
     countdownTimer: null,
     countdownDeadline: 0,
+    promoTimer: null,
     soundAlertEnabled: false,
     soundPromptDismissed: false,
     audioCtx: null,
@@ -127,14 +128,52 @@
   }
 
   // ---------------------------------------------------------------- modais
+  function stopPromoTimer() {
+    clearInterval(state.promoTimer);
+    state.promoTimer = null;
+  }
+
+  function startPromoTimer() {
+    const box = $('checkout-promo-timer');
+    const clockEl = $('checkout-promo-clock');
+    if (!box || !clockEl) return;
+    stopPromoTimer();
+
+    const KEY = 'pg6_promo_end';
+    const DURATION_MS = 14 * 60_000 + 59 * 1000;
+    let endAt = Number(sessionStorage.getItem(KEY) || 0);
+    if (!Number.isFinite(endAt) || endAt <= Date.now() + 15_000) {
+      endAt = Date.now() + DURATION_MS;
+      sessionStorage.setItem(KEY, String(endAt));
+    }
+
+    const tick = () => {
+      let leftSec = Math.floor((endAt - Date.now()) / 1000);
+      if (leftSec <= 0) {
+        endAt = Date.now() + DURATION_MS;
+        sessionStorage.setItem(KEY, String(endAt));
+        leftSec = Math.floor(DURATION_MS / 1000);
+      }
+      const m = Math.floor(leftSec / 60);
+      const s = leftSec % 60;
+      clockEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      box.classList.toggle('is-urgent', leftSec <= 120);
+    };
+
+    tick();
+    state.promoTimer = setInterval(tick, 1000);
+  }
+
   function openModal(id) {
     $(id).classList.remove('hidden');
     document.body.classList.add('modal-open');
+    if (id === 'checkout-modal') startPromoTimer();
   }
 
   function closeModal(id) {
     $(id).classList.add('hidden');
     if (!document.querySelector('.modal:not(.hidden)')) document.body.classList.remove('modal-open');
+    if (id === 'checkout-modal') stopPromoTimer();
     if (id === 'order-modal') {
       stopCountdown();
       // Mantém o polling rodando em segundo plano se o jogador ativou o aviso sonoro na fila!

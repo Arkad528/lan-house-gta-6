@@ -3046,3 +3046,86 @@ a {
     font-size: 1.18rem;
   }
 }
+
+/* =========================================================
+   RELÓGIO PROMOCIONAL NO MODAL DE ASSINATURA
+   ========================================================= */
+.promo-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255, 77, 166, 0.14) 0%, rgba(255, 184, 77, 0.12) 100%);
+  border: 1px solid rgba(255, 138, 198, 0.42);
+  box-shadow: 0 0 22px rgba(255, 77, 166, 0.12);
+}
+
+.promo-timer-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.promo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4da6;
+  box-shadow: 0 0 10px #ff4da6;
+  flex-shrink: 0;
+  animation: promoPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes promoPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.promo-timer-info strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.promo-timer-info small {
+  display: block;
+  font-size: 0.71rem;
+  color: #ffd8e8;
+  margin-top: 2px;
+}
+
+.promo-clock {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 1.18rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #0b0b0b;
+  background: linear-gradient(135deg, #ff9ad0 0%, #ffd28a 100%);
+  padding: 6px 12px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(255, 154, 208, 0.3);
+}
+
+.promo-timer.is-urgent {
+  border-color: rgba(255, 71, 105, 0.65);
+  background: linear-gradient(135deg, rgba(255, 42, 95, 0.2) 0%, rgba(255, 138, 0, 0.14) 100%);
+}
+
+.promo-timer.is-urgent .promo-clock {
+  background: linear-gradient(135deg, #ff4769 0%, #ff8a00 100%);
+  color: #ffffff;
+}
