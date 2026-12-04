@@ -139,8 +139,8 @@
     if (!box || !clockEl) return;
     stopPromoTimer();
 
-    const KEY = 'pg6_promo_end';
-    const DURATION_MS = 14 * 60_000 + 59 * 1000;
+    const KEY = 'pg6_promo_end_v2';
+    const DURATION_MS = 59 * 60_000 + 59 * 1000;
     let endAt = Number(sessionStorage.getItem(KEY) || 0);
     if (!Number.isFinite(endAt) || endAt <= Date.now() + 15_000) {
       endAt = Date.now() + DURATION_MS;
