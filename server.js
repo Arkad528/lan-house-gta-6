@@ -132,7 +132,7 @@ const packagesConfig = {
   npFeeRate: 0.005,  // 0,5% taxa NOWPayments embutida no preço Crypto
   usdtRateBRL: 5.0,
   packages: {
-    trial_5m: { id: 'trial_5m', name: 'Teste Grátis (5 min)', minutes: 5, bonusMinutes: 0, priceBRL: 0 },
+    trial_5m: { id: 'trial_5m', name: 'Teste 5 min — Jogue por R$ 1', minutes: 5, bonusMinutes: 0, priceBRL: 1.0 },
     hour_1h: { id: 'hour_1h', name: 'Sessão 1 Hora', minutes: 60, bonusMinutes: 0, priceBRL: 16.65 },
     combo_2h: { id: 'combo_2h', name: 'Combo 2h15', minutes: 120, bonusMinutes: 15, priceBRL: 32.85 },
     pass_4h: { id: 'pass_4h', name: 'Passaporte 4h45', minutes: 240, bonusMinutes: 45, priceBRL: 63.65 },

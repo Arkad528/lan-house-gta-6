@@ -5,7 +5,7 @@
   const $$ = (sel) => document.querySelectorAll(sel);
 
   const PKG = {
-    trial_5m: { name: 'Teste Grátis (5 min)', short: '5 min', minutes: 5, bonus: 0, price: 0 },
+    trial_5m: { name: 'Teste 5 min — Jogue por R$ 1', short: '5 min · R$ 1', minutes: 5, bonus: 0, price: 1.0 },
     hour_1h: { name: 'Sessão 1 Hora', short: '1 hora', minutes: 60, bonus: 0, price: 16.65 },
     combo_2h: { name: 'Combo 2h15', short: '2h15', minutes: 120, bonus: 15, price: 32.85 },
     pass_4h: { name: 'Passaporte 4h45', short: '4h45', minutes: 240, bonus: 45, price: 63.65 },
@@ -13,7 +13,7 @@
   };
 
   const BUTTON_LABELS = {
-    trial_5m: 'Testar 5 min grátis',
+    trial_5m: 'Jogar GTA 6 por R$ 1',
     hour_1h: 'Assinar 1 hora',
     combo_2h: 'Assinar Combo 2h15',
     pass_4h: 'Assinar 4h45',
@@ -508,7 +508,7 @@
     });
     const trialRate = document.querySelector('.plan[data-pkg="trial_5m"] .plan-rate');
     if (trialRate) {
-      trialRate.textContent = PKG.trial_5m.price === 0 ? '1 teste grátis por conta' : `${money(grossUp(PKG.trial_5m.price, state.mpFeeRate) * 12)}/h`;
+      trialRate.textContent = PKG.trial_5m.price <= 1 ? '90% OFF · 1 teste por conta' : `${money(grossUp(PKG.trial_5m.price, state.mpFeeRate) * 12)}/h`;
     }
     $('toggle-pix').classList.toggle('active', !isCrypto());
     $('toggle-crypto').classList.toggle('active', isCrypto());
@@ -659,9 +659,7 @@
       const bumpNote = state.bump ? ` + adicional de 30 min extras (total ${duration(c.minutes)} por ${totalStr})` : '';
       switch (state.pkg) {
         case 'trial_5m':
-          return state.bump
-            ? `Olá! Quero o Teste Grátis (5 min) + adicional de 30 min extras (${duration(c.minutes)} no total por ${totalStr}) de GTA VI no PS5 (playgta6). Como faço para liberar o acesso?`
-            : 'Olá! Quero fazer o Teste Grátis de 5 minutos de GTA VI no PS5 (playgta6). Como faço para começar?';
+          return `Olá! Quero jogar GTA 6 por ${money(c.pkgPix)} (Teste de 5 minutos no PS5 — playgta6)${bumpNote}. Como faço para pagar e começar?`;
         case 'hour_1h':
           return `Olá! Quero assinar a Sessão de 1 Hora (60 min) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'combo_2h':
