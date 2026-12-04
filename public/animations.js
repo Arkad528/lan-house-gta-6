@@ -63,6 +63,51 @@
         0.65
       );
 
+    // 3b. Animação colorida dos números (PS5 R$ 4.500 + GTA VI R$ 500 = R$ 5.000 -> R$ 11,99/h) logo na entrada
+    const anchorShowcase = document.querySelector('.anchor-showcase');
+    if (anchorShowcase) {
+      const anchorTl = gsap.timeline({ delay: 0.45 });
+      anchorTl
+        .from(anchorShowcase, { y: 28, opacity: 0, scale: 0.96, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }, 0)
+        .from('.anchor-chip, .anchor-op', { y: 14, opacity: 0, duration: 0.45, stagger: 0.08, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, 0.12);
+
+      // Contadores animados subindo em tempo real (4500, 500, 5000)
+      document.querySelectorAll('.anchor-num[data-count-to]').forEach((el, idx) => {
+        const targetVal = Number(el.dataset.countTo) || 0;
+        const prefix = el.dataset.prefix || '';
+        const slash = el.querySelector('.slash-bar');
+        const counter = { val: 0 };
+        const textNode = el.firstChild;
+        anchorTl.to(
+          counter,
+          {
+            val: targetVal,
+            duration: 1.15,
+            ease: 'power2.out',
+            onUpdate: () => {
+              const formatted = prefix + Math.round(counter.val).toLocaleString('pt-BR');
+              if (textNode && textNode.nodeType === 3) textNode.nodeValue = formatted;
+              else el.textContent = formatted;
+            }
+          },
+          0.25 + idx * 0.22
+        );
+        if (slash) {
+          anchorTl
+            .to(slash, { scaleX: 1, duration: 0.42, ease: 'power4.inOut' }, 1.65)
+            .fromTo('.anchor-total', { x: -4 }, { x: 0, duration: 0.35, ease: 'elastic.out(1.4, 0.35)' }, 1.68);
+        }
+      });
+
+      anchorTl
+        .from('.anchor-vs', { scale: 0.5, opacity: 0, duration: 0.45, ease: 'back.out(2)', clearProps: 'transform,opacity' }, 1.78)
+        .from(
+          ['.anchor-save-badge', '.anchor-deal-price', '.anchor-deal-sub'],
+          { y: 14, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' },
+          1.85
+        );
+    }
+
     // Flutuação suave na linha do indicador de rolagem
     if (document.querySelector('.scroll-line')) {
       gsap.to('.scroll-line', {
@@ -118,7 +163,7 @@
         });
       });
 
-      // Grade dos 5 Planos (#planos) com stagger fluido
+      // Grade dos 5 Planos (#planos) com stagger fluido + risco animado nos preços "De R$ ..."
       gsap.from('.plans .plan', {
         y: 52,
         scale: 0.96,
@@ -133,6 +178,54 @@
           once: true
         }
       });
+
+      gsap.to('.plans .price-slash', {
+        scaleX: 1,
+        duration: 0.48,
+        stagger: 0.1,
+        delay: 0.35,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.plans',
+          start: 'top 82%',
+          once: true
+        }
+      });
+
+      // Comparativo Comprar vs Alugar + Trust strip + FAQ
+      if (document.querySelector('.trust-strip')) {
+        gsap.from('.trust-pill', {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.trust-strip', start: 'top 88%', once: true }
+        });
+      }
+      if (document.querySelector('.compare-grid')) {
+        gsap.from('.compare-card', {
+          y: 36,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.14,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.compare-grid', start: 'top 85%', once: true }
+        });
+      }
+      if (document.querySelector('.faq-grid')) {
+        gsap.from('.faq-item', {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.faq-grid', start: 'top 86%', once: true }
+        });
+      }
 
       // Passos "Como Funciona"
       gsap.from('.steps .step', {

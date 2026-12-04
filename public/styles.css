@@ -2135,3 +2135,434 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   ANCORAGEM COLORIDA NO HERO (R$ 4.500 + R$ 500 = R$ 5.000 vs R$ 11,99/h)
+   ========================================================= */
+.anchor-showcase {
+  width: 100%;
+  max-width: 960px;
+  margin: 8px auto 0;
+  background: rgba(14, 10, 22, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(249, 180, 196, 0.12);
+}
+
+.anchor-math {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.anchor-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 118px;
+}
+
+.anchor-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.anchor-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.anchor-ps5 .anchor-num {
+  background: linear-gradient(135deg, #ff4da6 0%, #ff9a44 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.anchor-game .anchor-num {
+  background: linear-gradient(135deg, #ffd000 0%, #ff6b6b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.anchor-total {
+  border-color: rgba(255, 71, 105, 0.35);
+  background: rgba(255, 71, 105, 0.08);
+}
+
+.anchor-slashed {
+  position: relative;
+  display: inline-block;
+  color: #ff7b93;
+  padding: 0 4px;
+}
+
+.slash-bar {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 52%;
+  height: 3.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ff2a5f, #ff7043);
+  box-shadow: 0 0 12px rgba(255, 42, 95, 0.8);
+  transform: rotate(-11deg) scaleX(0);
+  transform-origin: left center;
+}
+
+.anchor-op {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.anchor-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.anchor-vs {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #0b0b0b;
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 100%);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.anchor-deal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 4px;
+}
+
+.anchor-save-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #10e58a;
+  background: rgba(16, 229, 138, 0.14);
+  border: 1px solid rgba(16, 229, 138, 0.42);
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.anchor-deal-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.anchor-deal-price span {
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.anchor-deal-price strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 55%, #ffd000 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.anchor-deal-price small {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.anchor-deal-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+/* =========================================================
+   GATILHOS MENTAIS: BARRA DE PROVA + COMPARATIVO + FAQ
+   ========================================================= */
+.section-compare {
+  padding-top: 36px;
+  padding-bottom: 24px;
+}
+
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.trust-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.trust-pill strong {
+  color: #ffffff;
+}
+
+.trust-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.trust-dot-green {
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(16, 229, 138, 0.7);
+}
+
+.trust-dot-pink {
+  background: var(--pink);
+  box-shadow: 0 0 10px rgba(249, 180, 196, 0.7);
+}
+
+.trust-dot-cyan {
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(56, 232, 255, 0.7);
+}
+
+.trust-dot-peach {
+  background: var(--peach);
+  box-shadow: 0 0 10px rgba(248, 213, 163, 0.7);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.compare-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compare-bad {
+  border-color: rgba(255, 71, 105, 0.28);
+  background: linear-gradient(180deg, rgba(255, 71, 105, 0.06) 0%, var(--surface) 100%);
+}
+
+.compare-good {
+  border-color: rgba(16, 229, 138, 0.42);
+  background: linear-gradient(180deg, rgba(16, 229, 138, 0.08) 0%, var(--surface) 100%);
+  box-shadow: 0 18px 46px rgba(16, 229, 138, 0.08);
+}
+
+.compare-tag {
+  width: fit-content;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 9999px;
+}
+
+.compare-tag-bad {
+  color: #ff8ca2;
+  background: rgba(255, 71, 105, 0.14);
+}
+
+.compare-tag-good {
+  color: #061b11;
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 100%);
+}
+
+.compare-card h3 {
+  font-size: 1.3rem;
+}
+
+.compare-total {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.compare-total-bad {
+  color: #ff7b93;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+.compare-total-good {
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.compare-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: var(--text-2);
+  flex: 1;
+}
+
+.compare-list li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.compare-bad .compare-list li::before {
+  content: '✕';
+  position: absolute;
+  left: 0;
+  color: #ff5c7a;
+  font-weight: 800;
+}
+
+.compare-good .compare-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-weight: 800;
+}
+
+/* Preço riscado animado nos 5 cards de planos */
+.plan-old {
+  position: relative;
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ff8ca2;
+  text-decoration: none;
+  padding: 0 4px;
+}
+
+.price-slash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 2px;
+  border-radius: 9999px;
+  background: #ff4769;
+  transform: rotate(-6deg) scaleX(0);
+  transform-origin: left center;
+}
+
+.plan-ribbon-free {
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 100%);
+  color: #061410;
+}
+
+.plan-amount-free {
+  background: linear-gradient(135deg, #38e8ff 0%, #10e58a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* FAQ */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-item h3 {
+  font-size: 1.02rem;
+  color: #ffffff;
+}
+
+.faq-item p {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.faq-item strong {
+  color: #ffffff;
+}
+
+@media (max-width: 1020px) {
+  .anchor-showcase {
+    flex-direction: column;
+    text-align: center;
+    padding: 18px 16px;
+  }
+  .anchor-deal {
+    align-items: center;
+    text-align: center;
+  }
+  .trust-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .compare-grid,
+  .faq-grid,
+  .trust-strip {
+    grid-template-columns: 1fr;
+  }
+  .anchor-num {
+    font-size: 1.25rem;
+  }
+  .anchor-chip {
+    min-width: 96px;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slash-bar {
+    transform: rotate(-11deg) scaleX(1);
+  }
+  .price-slash {
+    transform: rotate(-6deg) scaleX(1);
+  }
+}

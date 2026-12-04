@@ -85,8 +85,41 @@
           <p class="hero-sub">Assuma o controle real de um PS5 direto do seu navegador. Teste 5 minutos grátis ou assine direto pelo WhatsApp ou Telegram.</p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary btn-lg btn-magnetic" data-select-pkg="trial_5m">Testar 5 min grátis</button>
-            <a href="#planos" class="btn btn-outline btn-lg btn-magnetic">Ver Planos</a>
+            <a href="#planos" class="btn btn-outline btn-lg btn-magnetic">Ver Planos com Desconto</a>
           </div>
+        </div>
+      </div>
+
+      <!-- Ancoragem de Preço Animada e Colorida logo na entrada da página -->
+      <div class="anchor-showcase" aria-label="Comparativo de economia: PS5 mais GTA VI versus aluguel por hora">
+        <div class="anchor-math">
+          <div class="anchor-chip anchor-ps5">
+            <span class="anchor-lbl">Console PS5</span>
+            <strong class="anchor-num" data-count-to="4500" data-prefix="R$ ">R$ 4.500</strong>
+          </div>
+          <span class="anchor-op">+</span>
+          <div class="anchor-chip anchor-game">
+            <span class="anchor-lbl">Jogo GTA VI</span>
+            <strong class="anchor-num" data-count-to="500" data-prefix="R$ ">R$ 500</strong>
+          </div>
+          <span class="anchor-op">=</span>
+          <div class="anchor-chip anchor-total">
+            <span class="anchor-lbl">Comprando tudo</span>
+            <strong class="anchor-num anchor-slashed" data-count-to="5000" data-prefix="R$ ">R$ 5.000<span class="slash-bar" aria-hidden="true"></span></strong>
+          </div>
+        </div>
+
+        <div class="anchor-divider" aria-hidden="true">
+          <span class="anchor-vs">NO PLAYGTA6</span>
+        </div>
+
+        <div class="anchor-deal">
+          <span class="anchor-save-badge">ECONOMIZE +99% HOJE</span>
+          <div class="anchor-deal-price">
+            <span>A partir de</span>
+            <strong>R$ 11,99<small>/hora</small></strong>
+          </div>
+          <small class="anchor-deal-sub">Sem comprar console · Sem baixar 150 GB · Teste 5 min grátis</small>
         </div>
       </div>
     </div>
@@ -98,14 +131,65 @@
   </section>
 
   <main class="main">
+    <!-- Gatilhos Mentais: Comparativo Comprar vs Alugar + Provas de Valor -->
+    <section class="section section-compare" id="economia">
+      <div class="container">
+        <div class="trust-strip reveal">
+          <div class="trust-pill">
+            <span class="trust-dot trust-dot-green"></span>
+            <span><strong>Vagas limitadas</strong> · Console PS5 real por horário</span>
+          </div>
+          <div class="trust-pill">
+            <span class="trust-dot trust-dot-pink"></span>
+            <span><strong>Risco zero</strong> · 5 min grátis antes de pagar</span>
+          </div>
+          <div class="trust-pill">
+            <span class="trust-dot trust-dot-cyan"></span>
+            <span><strong>Qualquer controle</strong> · Roda em PC e Android</span>
+          </div>
+          <div class="trust-pill">
+            <span class="trust-dot trust-dot-peach"></span>
+            <span><strong>Liberação rápida</strong> · WhatsApp e Telegram direto</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-bad reveal">
+            <span class="compare-tag compare-tag-bad">O jeito caro</span>
+            <h3>Comprar PS5 + GTA VI hoje</h3>
+            <div class="compare-total compare-total-bad">R$ 5.000,00</div>
+            <ul class="compare-list">
+              <li>R$ 4.500 no console PlayStation 5</li>
+              <li>+ R$ 500 no jogo Grand Theft Auto VI</li>
+              <li>Esperar entrega + horas baixando 150 GB</li>
+              <li>Investimento alto só para jogar nas horas livres</li>
+            </ul>
+          </article>
+
+          <article class="compare-card compare-good reveal">
+            <span class="compare-tag compare-tag-good">Escolha inteligente · Economia de +99%</span>
+            <h3>Jogar agora no playgta6</h3>
+            <div class="compare-total compare-total-good">A partir de R$ 11,99/h</div>
+            <ul class="compare-list">
+              <li>Zero gasto com console ou compra do jogo</li>
+              <li>GTA VI já instalado e pronto no PS5 real</li>
+              <li>Funciona em qualquer PC fraco ou celular Android</li>
+              <li>Teste 5 minutos grátis antes de gastar R$ 1</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block btn-magnetic" data-select-pkg="trial_5m">Garantir meus 5 min grátis</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Planos -->
     <section class="section" id="planos">
       <div class="container">
         <div class="sec-head reveal">
           <div>
-            <span class="eyebrow">MERGULHE EM LEONIDA</span>
+            <span class="eyebrow">OFERTA POR TEMPO LIMITADO · MERGULHE EM LEONIDA</span>
             <h2>Escolha seu tempo no PS5</h2>
-            <p class="sec-sub">Avulso a R$ 16,65/h. Quanto maior o pacote, mais horas grátis e menor o valor por hora.</p>
+            <p class="sec-sub">Preços promocionais com desconto progressivo. Quanto maior o pacote, mais horas grátis e menor o valor por hora.</p>
           </div>
           <div class="segmented" role="group" aria-label="Forma de pagamento">
             <button type="button" class="seg active" id="toggle-pix">Atendimento Direto</button>
@@ -115,19 +199,20 @@
 
         <div class="plans">
           <article class="plan reveal" data-pkg="trial_5m">
+            <span class="plan-ribbon plan-ribbon-free">Risco Zero</span>
             <div class="plan-top">
-              <span class="plan-tag">Acesso gratuito</span>
+              <span class="plan-tag">Experimente antes</span>
               <h3>Teste Grátis</h3>
               <span class="plan-duration">5 minutos</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">&nbsp;</span>
-              <span class="plan-amount" data-price="trial_5m">Grátis</span>
-              <span class="plan-rate good">1 teste grátis por conta</span>
+              <span class="plan-old">De R$ 9,90<span class="price-slash" aria-hidden="true"></span></span>
+              <span class="plan-amount plan-amount-free" data-price="trial_5m">Grátis</span>
+              <span class="plan-rate good">100% OFF · 1 teste por conta</span>
             </div>
             <ul class="plan-features">
               <li>5 minutos de controle no PS5</li>
-              <li>Teste antes de assinar qualquer plano</li>
+              <li>Teste sua internet e controle sem pagar</li>
             </ul>
             <button type="button" class="btn btn-outline btn-block" data-select-pkg="trial_5m">Testar 5 min grátis</button>
           </article>
@@ -139,26 +224,28 @@
               <span class="plan-duration">1h (60 min)</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">&nbsp;</span>
+              <span class="plan-old">De R$ 24,90<span class="price-slash" aria-hidden="true"></span></span>
               <span class="plan-amount" data-price="hour_1h">R$ 16,65</span>
               <span class="plan-rate">R$ 16,65/h</span>
+              <span class="plan-save">Economize R$ 8,25</span>
             </div>
             <ul class="plan-features">
               <li>60 minutos de sessão contínua</li>
+              <li>33% OFF sobre o valor normal</li>
             </ul>
             <p class="plan-nudge">Por <strong>+R$ 16,20</strong> o Combo 2h15 te dá mais que o dobro do tempo, com 15 min grátis.</p>
             <button type="button" class="btn btn-outline btn-block" data-select-pkg="hour_1h">Assinar 1 hora</button>
           </article>
 
           <article class="plan plan-featured reveal" data-pkg="combo_2h">
-            <span class="plan-ribbon">Mais vendido</span>
+            <span class="plan-ribbon">🔥 Mais escolhido</span>
             <div class="plan-top">
               <span class="plan-tag pink">Combo Heist Leonida</span>
               <h3>Combo 2h15</h3>
               <span class="plan-duration">2h + 15 min grátis</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">R$ 37,46</span>
+              <span class="plan-old">De R$ 37,46<span class="price-slash" aria-hidden="true"></span></span>
               <span class="plan-amount" data-price="combo_2h">R$ 32,85</span>
               <span class="plan-rate good">R$ 14,60/h</span>
               <span class="plan-save">Economize R$ 4,61</span>
@@ -178,7 +265,7 @@
               <span class="plan-duration">4h + 45 min grátis</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">R$ 79,09</span>
+              <span class="plan-old">De R$ 79,09<span class="price-slash" aria-hidden="true"></span></span>
               <span class="plan-amount" data-price="pass_4h">R$ 63,65</span>
               <span class="plan-rate good">R$ 13,40/h</span>
               <span class="plan-save">Economize R$ 15,44</span>
@@ -192,14 +279,14 @@
           </article>
 
           <article class="plan plan-vip reveal" data-pkg="pass_8h">
-            <span class="plan-ribbon plan-ribbon-vip">★ Save Próprio</span>
+            <span class="plan-ribbon plan-ribbon-vip">★ Melhor Custo/Hora + Save</span>
             <div class="plan-top">
               <span class="plan-tag gold">Edição VIP + Save</span>
               <h3>Maratona 10h</h3>
               <span class="plan-duration">8h + 2h grátis</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">R$ 166,50</span>
+              <span class="plan-old">De R$ 166,50<span class="price-slash" aria-hidden="true"></span></span>
               <span class="plan-amount" data-price="pass_8h">R$ 119,90</span>
               <span class="plan-rate good">R$ 11,99/h</span>
               <span class="plan-save">Economize R$ 46,60</span>
@@ -244,6 +331,36 @@
             <span class="step-num">03</span>
             <h3>Assuma o PS5</h3>
             <p>Após a confirmação no atendimento, você recebe seu acesso na hora. Seu tempo só conta quando liberar.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perguntas Frequentes (Quebra de Objeções) -->
+    <section class="section" id="duvidas">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <span class="eyebrow">TIRE SUAS DÚVIDAS</span>
+            <h2>Perguntas frequentes</h2>
+          </div>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-item reveal">
+            <h3>Preciso de um PC potente?</h3>
+            <p>Não. O jogo roda 100% no nosso PlayStation 5 físico. Qualquer PC simples ou celular Android com internet estável consegue jogar.</p>
+          </article>
+          <article class="faq-item reveal">
+            <h3>Qual controle funciona?</h3>
+            <p>Qualquer controle (PS4, PS5, Xbox ou genérico USB/Bluetooth) funciona normalmente no PC ou Android. <strong>Não funciona em iOS (iPhone/iPad).</strong></p>
+          </article>
+          <article class="faq-item reveal">
+            <h3>Posso testar antes de pagar?</h3>
+            <p>Sim! Oferecemos <strong>5 minutos grátis</strong> (1 teste por conta) para você conferir a fluidez e seu controle antes de contratar qualquer pacote.</p>
+          </article>
+          <article class="faq-item reveal">
+            <h3>Como recebo meu acesso?</h3>
+            <p>Basta escolher seu plano, chamar no WhatsApp ou Telegram com a mensagem já pronta e nossa equipe libera seu acesso rapidamente.</p>
           </article>
         </div>
       </div>
