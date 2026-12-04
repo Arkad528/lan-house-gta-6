@@ -817,11 +817,10 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 24px 16px 20px;
-  transition: transform 0.22s var(--ease), border-color 0.22s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .plan:hover {
-  transform: translateY(-4px);
   border-color: rgba(255, 255, 255, 0.28);
 }
 
@@ -2728,10 +2727,9 @@ a {
   margin-bottom: 0;
 }
 
-/* Spotlight interativo que segue o cursor nos cards */
+/* Spotlight interativo que segue o cursor nos cards (sem cortar ribbons no topo) */
 .spotlight-card {
   position: relative;
-  overflow: hidden;
   --mx: 50%;
   --my: 50%;
 }
@@ -2740,6 +2738,7 @@ a {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.28s ease;
