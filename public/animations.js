@@ -110,9 +110,33 @@
       });
       countTl
         .to('.hero-anchor-pill .slash-bar', { scaleX: 1, duration: 0.4, ease: 'power4.inOut' }, 1.55)
-        .fromTo('.hero-anchor-pill .hap-total', { x: -4 }, { x: 0, duration: 0.32, ease: 'elastic.out(1.4, 0.35)' }, 1.58)
-        .fromTo('.hero-anchor-pill .hap-deal', { scale: 0.9 }, { scale: 1, duration: 0.45, ease: 'back.out(2)' }, 1.65);
+        .fromTo('.hero-anchor-pill .hap-total', { x: -5 }, { x: 0, duration: 0.35, ease: 'elastic.out(1.4, 0.35)' }, 1.58)
+        .fromTo('.hero-anchor-pill .hap-deal', { scale: 0.86 }, { scale: 1, duration: 0.5, ease: 'back.out(2.2)' }, 1.65);
+
+      // Pulso colorido contínuo no destaque "A partir de R$ 11,99/h"
+      gsap.to('.hero-anchor-pill .hap-deal', {
+        scale: 1.04,
+        duration: 1.8,
+        delay: 2.3,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
     }
+
+    // Orbs neon Vice City flutuando suavemente em segundo plano
+    gsap.to('.vice-orb-1', { x: 60, y: 40, scale: 1.12, duration: 8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.vice-orb-2', { x: -70, y: -50, scale: 1.15, duration: 9.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.vice-orb-3', { x: 50, y: -40, scale: 1.1, duration: 11, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+    // Brilho suave contínuo no emblema VI
+    gsap.to('.vi-emblem', {
+      y: -6,
+      duration: 2.8,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
 
     // Flutuação suave na linha do indicador de rolagem
     if (document.querySelector('.scroll-line')) {

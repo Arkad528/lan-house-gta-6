@@ -2797,3 +2797,252 @@ a {
     font-size: 0.78rem;
   }
 }
+
+/* =========================================================
+   BOOST VISUAL: MAIOR, MAIS CLARO E CORES ANIMADAS VICE CITY
+   ========================================================= */
+:root {
+  --surface: #181820;
+  --surface-2: #121219;
+  --text-2: #c6c6d4;
+}
+
+.main {
+  position: relative;
+  overflow-x: clip;
+  background: #0e0d14;
+}
+
+.main > .section {
+  position: relative;
+  z-index: 2;
+}
+
+/* Orbs neon coloridos flutuando suavemente atrás das seções */
+.vice-orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.vice-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.28;
+  will-change: transform;
+}
+
+.vice-orb-1 {
+  width: 520px;
+  height: 520px;
+  top: 4%;
+  left: -10%;
+  background: radial-gradient(circle, #ff2a85 0%, #ff8a00 65%, transparent 100%);
+}
+
+.vice-orb-2 {
+  width: 560px;
+  height: 560px;
+  top: 34%;
+  right: -12%;
+  background: radial-gradient(circle, #00e5ff 0%, #10e58a 60%, transparent 100%);
+}
+
+.vice-orb-3 {
+  width: 500px;
+  height: 500px;
+  bottom: 8%;
+  left: 24%;
+  background: radial-gradient(circle, #ffd000 0%, #ff4da6 65%, transparent 100%);
+  opacity: 0.2;
+}
+
+/* Hero mais claro, maior e com gradiente animado no título */
+.hero-vignette {
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(18, 12, 32, 0.14) 0%, rgba(14, 13, 20, 0.58) 100%),
+    linear-gradient(180deg, rgba(14, 13, 20, 0.52) 0%, rgba(14, 13, 20, 0.16) 42%, rgba(14, 13, 20, 0.68) 82%, #0e0d14 100%);
+}
+
+.vi-emblem {
+  width: 168px;
+  filter: drop-shadow(0 0 28px rgba(255, 77, 166, 0.45)) drop-shadow(0 16px 36px rgba(0, 0, 0, 0.6));
+}
+
+.hero-copy h1 {
+  font-size: clamp(3.1rem, 6.8vw, 5.4rem);
+  background: linear-gradient(90deg, #ffffff 0%, #ff9ad0 28%, #ffd28a 52%, #7bf0ff 76%, #ffffff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: viceTextFlow 7s linear infinite;
+}
+
+@keyframes viceTextFlow {
+  to {
+    background-position: 220% center;
+  }
+}
+
+.hero-sub {
+  font-size: 1.08rem;
+  color: rgba(255, 255, 255, 0.94);
+  max-width: 600px;
+}
+
+/* Pílula de ancoragem no Hero: MUITO maior, mais clara e super colorida */
+.hero-anchor-pill {
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding: 16px 28px;
+  border-radius: 22px;
+  background: rgba(22, 16, 36, 0.84);
+  border: 1.5px solid rgba(255, 138, 198, 0.45);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(255, 42, 133, 0.22),
+    0 0 24px rgba(56, 232, 255, 0.16);
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.hap-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hap-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hap-ps5 .hap-num {
+  background: linear-gradient(135deg, #ff3d9a 0%, #ff9933 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 61, 154, 0.45));
+}
+
+.hap-game .hap-num {
+  background: linear-gradient(135deg, #ffe033 0%, #ff5e62 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 208, 0, 0.42));
+}
+
+.hap-op {
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hap-total {
+  color: #ff8aa0;
+  padding: 2px 6px;
+}
+
+.hap-total .hap-num {
+  color: #ff8aa0;
+}
+
+.hap-arrow {
+  font-size: 1.3rem;
+  color: #38e8ff;
+}
+
+.hap-deal {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, rgba(56, 232, 255, 0.22) 0%, rgba(16, 229, 138, 0.24) 100%);
+  border: 1.5px solid rgba(16, 229, 138, 0.65);
+  box-shadow: 0 0 24px rgba(16, 229, 138, 0.28);
+  font-size: 0.96rem;
+}
+
+.hap-deal b {
+  font-size: 1.48rem;
+  font-weight: 800;
+  margin-left: 4px;
+  background: linear-gradient(135deg, #5ef4ff 0%, #24ff9e 55%, #ffe666 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Comparativo #economia maior e mais vibrante */
+.cm-chip {
+  font-size: 0.92rem;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  padding: 8px 16px;
+}
+
+.cm-chip b {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.compare-total {
+  font-size: clamp(2.2rem, 3.6vw, 2.9rem);
+}
+
+.compare-card {
+  padding: 32px;
+}
+
+.compare-bad {
+  border-color: rgba(255, 71, 105, 0.42);
+  background: linear-gradient(180deg, rgba(255, 71, 105, 0.13) 0%, #171520 100%);
+}
+
+.compare-good {
+  border-color: rgba(16, 229, 138, 0.6);
+  background: linear-gradient(180deg, rgba(16, 229, 138, 0.15) 0%, #151c20 100%);
+  box-shadow: 0 22px 54px rgba(16, 229, 138, 0.14);
+}
+
+/* Planos maiores, mais legíveis e mais vibrantes */
+.plan {
+  background: rgba(24, 24, 34, 0.92);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.plan-amount {
+  font-size: 2.15rem;
+}
+
+.plan-old {
+  font-size: 0.9rem;
+  color: #ff9ab0;
+}
+
+.plan-featured {
+  background: linear-gradient(180deg, rgba(255, 77, 166, 0.16) 0%, #181624 100%);
+  border-color: rgba(255, 118, 178, 0.7);
+  box-shadow: 0 18px 46px rgba(255, 77, 166, 0.16);
+}
+
+.plan-vip {
+  background: linear-gradient(180deg, rgba(255, 208, 0, 0.16) 0%, rgba(56, 232, 255, 0.08) 55%, #171722 100%);
+  border-color: rgba(255, 214, 102, 0.78);
+  box-shadow: 0 18px 50px rgba(255, 208, 0, 0.16);
+}
+
+.plan-save-perk {
+  background: linear-gradient(135deg, rgba(255, 208, 0, 0.18) 0%, rgba(56, 232, 255, 0.16) 100%);
+  border-color: rgba(255, 214, 102, 0.7);
+}
+
+@media (max-width: 640px) {
+  .hero-anchor-pill {
+    padding: 12px 16px;
+    gap: 6px 10px;
+  }
+  .hap-num,
+  .hap-deal b {
+    font-size: 1.18rem;
+  }
+}
