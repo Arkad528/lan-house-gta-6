@@ -209,6 +209,20 @@
         });
       }
 
+      // Mural de Provas Sociais (prints inclinados entram com stagger suave)
+      if (document.querySelector('.proof-deck')) {
+        gsap.from('.proof-card', {
+          y: 48,
+          opacity: 0,
+          scale: 0.94,
+          duration: 0.72,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'opacity,scale',
+          scrollTrigger: { trigger: '.proof-deck', start: 'top 84%', once: true }
+        });
+      }
+
       // 5 Planos + risco vermelho animado nos preços "De R$ ..."
       gsap.from('.plans .plan', {
         y: 52,
@@ -324,6 +338,17 @@
           gsap.to(card, { y: 0, scale: 1, duration: 0.36, ease: 'power3.out' });
         });
       });
+
+      // Cards de prints endireitam suavemente (0deg) e sobem ao passar o mouse
+      document.querySelectorAll('.proof-card').forEach((card) => {
+        const restRot = card.classList.contains('proof-tilt-l') ? -1.6 : card.classList.contains('proof-tilt-r') ? 1.6 : 0;
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, { rotation: 0, y: -10, scale: 1.02, duration: 0.32, ease: 'power2.out' });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { rotation: restRot, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' });
+        });
+      });
     }
 
     // 6. Animação suave ao abrir modais
@@ -409,13 +434,134 @@
     });
   }
 
+  // Mural de Provas Sociais: fallback automático para prints ainda não enviados + filtros + Lightbox
+  function initProofGallery() {
+    const cards = [...document.querySelectorAll('.proof-card')];
+    if (!cards.length) return;
+
+    // Detecta automaticamente quais imagens já existem em public/prints/
+    cards.forEach((card) => {
+      const media = card.querySelector('.proof-media');
+      const img = card.querySelector('.proof-img');
+      if (!media || !img) return;
+      const markEmpty = () => media.classList.add('is-empty');
+      const markLoaded = () => media.classList.remove('is-empty');
+      img.addEventListener('error', markEmpty);
+      img.addEventListener('load', markLoaded);
+      if (img.complete) {
+        if (img.naturalWidth > 0) markLoaded();
+        else markEmpty();
+      }
+    });
+
+    // Filtros por categoria (Todos / WhatsApp / Telegram / Gameplay PS5)
+    const filterBtns = document.querySelectorAll('[data-proof-filter]');
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.proofFilter;
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        cards.forEach((card) => {
+          const show = cat === 'all' || card.dataset.proofCat === cat;
+          card.classList.toggle('hidden', !show);
+          if (show && window.gsap) {
+            window.gsap.fromTo(card, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity' });
+          }
+        });
+      });
+    });
+
+    // Lightbox em tela cheia
+    const lb = document.getElementById('proof-lightbox');
+    if (!lb) return;
+    const lbImg = document.getElementById('lb-img');
+    const lbEmpty = document.getElementById('lb-empty');
+    const lbEmptyHint = document.getElementById('lb-empty-hint');
+    const lbBadge = document.getElementById('lb-badge');
+    const lbTitle = document.getElementById('lb-caption-title');
+    const lbSub = document.getElementById('lb-caption-sub');
+    let currentIdx = 0;
+
+    const visibleCards = () => cards.filter((c) => !c.classList.contains('hidden'));
+
+    const renderLightbox = (idx) => {
+      const list = visibleCards();
+      if (!list.length) return;
+      currentIdx = ((idx % list.length) + list.length) % list.length;
+      const card = list[currentIdx];
+      const img = card.querySelector('.proof-img');
+      const media = card.querySelector('.proof-media');
+      const hasImg = img && media && !media.classList.contains('is-empty') && img.naturalWidth > 0;
+
+      if (hasImg) {
+        lbImg.src = img.getAttribute('src');
+        lbImg.alt = img.alt || 'Print ampliado';
+        lbImg.classList.remove('hidden');
+        lbEmpty.classList.add('hidden');
+      } else {
+        lbImg.classList.add('hidden');
+        lbEmpty.classList.remove('hidden');
+        if (lbEmptyHint && img) {
+          lbEmptyHint.textContent = `Salve a imagem em public${img.getAttribute('src')} para ela aparecer aqui em tela cheia.`;
+        }
+      }
+
+      const badgeEl = card.querySelector('.proof-verified');
+      const titleEl = card.querySelector('.proof-caption strong');
+      const subEl = card.querySelector('.proof-caption small');
+      if (lbBadge) lbBadge.textContent = badgeEl ? badgeEl.textContent : '✓ Verificado';
+      if (lbTitle) lbTitle.textContent = titleEl ? titleEl.textContent : 'Jogador Verificado';
+      if (lbSub) lbSub.textContent = subEl ? subEl.textContent : '';
+    };
+
+    const openLightbox = (card) => {
+      const list = visibleCards();
+      const idx = list.indexOf(card);
+      renderLightbox(idx >= 0 ? idx : 0);
+      lb.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      if (window.gsap) {
+        window.gsap.fromTo('.lightbox-body', { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
+      }
+    };
+
+    const closeLightbox = () => {
+      lb.classList.add('hidden');
+      if (!document.querySelector('.modal:not(.hidden)')) document.body.classList.remove('modal-open');
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => openLightbox(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(card);
+        }
+      });
+    });
+
+    document.getElementById('lb-close')?.addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev')?.addEventListener('click', () => renderLightbox(currentIdx - 1));
+    document.getElementById('lb-next')?.addEventListener('click', () => renderLightbox(currentIdx + 1));
+    lb.addEventListener('mousedown', (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (lb.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') renderLightbox(currentIdx - 1);
+      if (e.key === 'ArrowRight') renderLightbox(currentIdx + 1);
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initHeroVideoShield();
+      initProofGallery();
       initAnimations();
     });
   } else {
     initHeroVideoShield();
+    initProofGallery();
     initAnimations();
   }
 })();
