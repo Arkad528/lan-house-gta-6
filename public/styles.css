@@ -3614,3 +3614,10 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.proof-card-span {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  width: 100%;
+  justify-self: center;
+}
