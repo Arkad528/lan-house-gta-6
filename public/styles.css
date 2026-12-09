@@ -3487,3 +3487,105 @@ a {
     right: 24px;
   }
 }
+
+/* Badge Discord nos prints + contatos no rodapé + popup flutuante redondo */
+.proof-ch-dc {
+  color: #ffffff;
+  background: var(--discord);
+}
+
+.footer-contacts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.float-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 9999px;
+  background: rgba(18, 16, 28, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 77, 166, 0.16);
+}
+
+.float-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s ease;
+}
+
+.float-btn:hover {
+  transform: scale(1.1);
+}
+
+.float-wa {
+  background: #25d366;
+  color: #06180c;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+}
+
+.float-wa:hover {
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.55);
+}
+
+.float-dc {
+  background: var(--discord);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(88, 101, 242, 0.4);
+}
+
+.float-dc:hover {
+  box-shadow: 0 10px 26px rgba(88, 101, 242, 0.6);
+}
+
+.float-tip {
+  position: absolute;
+  right: 58px;
+  background: rgba(16, 16, 24, 0.94);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.float-btn:hover .float-tip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 640px) {
+  .float-dock {
+    right: 14px;
+    bottom: 14px;
+    padding: 6px;
+    gap: 8px;
+  }
+  .float-btn {
+    width: 42px;
+    height: 42px;
+  }
+  .float-tip {
+    display: none;
+  }
+}

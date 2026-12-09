@@ -67,9 +67,9 @@ const ENV = {
   NOWPAYMENTS_IPN_SECRET: process.env.NOWPAYMENTS_IPN_SECRET || '',
   KV_REST_API_URL: (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '',
-  CONTACT_TELEGRAM_URL: /^https:\/\/t\.me\/[a-zA-Z0-9_]{3,64}$/.test(String(process.env.CONTACT_TELEGRAM_URL || '').trim())
-    ? String(process.env.CONTACT_TELEGRAM_URL).trim()
-    : 'https://t.me/Lacocca5',
+  CONTACT_DISCORD_URL: /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(String(process.env.CONTACT_DISCORD_URL || '').trim())
+    ? String(process.env.CONTACT_DISCORD_URL).trim()
+    : 'https://discord.gg/77vjDeMbT',
   CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195738373').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
   TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.RENDER
@@ -1235,7 +1235,7 @@ async function handler(req, res) {
         usdtRateBRL: packagesConfig.usdtRateBRL,
         cryptoOptions: cryptoOptions.map((c) => ({ id: c.id, label: c.label, network: c.network, group: c.group })),
         contacts: {
-          telegramUrl: ENV.CONTACT_TELEGRAM_URL,
+          discordUrl: ENV.CONTACT_DISCORD_URL,
           whatsappNumber: ENV.CONTACT_WHATSAPP_NUMBER
         },
         ps5Public: {

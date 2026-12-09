@@ -68,7 +68,7 @@
     npFeeRate: 0.005,
     usdtRate: 5,
     contacts: {
-      telegramUrl: 'https://t.me/Lacocca5',
+      discordUrl: 'https://discord.gg/77vjDeMbT',
       whatsappNumber: '555195738373'
     },
     pub: null,
@@ -673,7 +673,8 @@
       }
     };
 
-    const encMsg = encodeURIComponent(buildContactMessage());
+    const msgText = buildContactMessage();
+    const encMsg = encodeURIComponent(msgText);
 
     const waBtn = $('btn-contact-whatsapp');
     if (waBtn) {
@@ -681,11 +682,13 @@
       waBtn.href = `https://wa.me/${waNum}?text=${encMsg}`;
     }
 
-    const tgBtn = $('btn-contact-telegram');
-    if (tgBtn) {
-      const rawTg = String(state.contacts.telegramUrl || 'https://t.me/Lacocca5').replace(/\/+$/, '');
-      const baseTg = /^https:\/\/t\.me\/[a-zA-Z0-9_]{3,64}$/.test(rawTg) ? rawTg : 'https://t.me/Lacocca5';
-      tgBtn.href = `${baseTg}?text=${encMsg}`;
+    const dcBtn = $('btn-contact-discord');
+    if (dcBtn) {
+      const rawDc = String(state.contacts.discordUrl || 'https://discord.gg/77vjDeMbT').trim();
+      dcBtn.href = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(rawDc)
+        ? rawDc
+        : 'https://discord.gg/77vjDeMbT';
+      dcBtn.dataset.orderMsg = msgText;
     }
   }
 
@@ -1063,6 +1066,16 @@
     });
 
     $('btn-submit-order').addEventListener('click', () => submitOrder(false));
+    const dcContactBtn = $('btn-contact-discord');
+    if (dcContactBtn) {
+      dcContactBtn.addEventListener('click', () => {
+        const txt = dcContactBtn.dataset.orderMsg;
+        if (txt && navigator.clipboard) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+          toast('Resumo do plano copiado! Cole no Discord ao abrir.', 'success');
+        }
+      });
+    }
     $('btn-copy').addEventListener('click', copyCode);
     $('btn-demo-pay').addEventListener('click', demoPay);
 
