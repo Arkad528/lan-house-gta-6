@@ -434,77 +434,77 @@
     });
   }
 
-  // Mural de Provas Sociais: fallback automático para prints ainda não enviados + filtros + Lightbox
+  // Mural de Provas Sociais: carrossel infinito contínuo (GSAP) + pausa suave no hover + Lightbox
   function initProofGallery() {
-    const cards = [...document.querySelectorAll('.proof-card')];
-    if (!cards.length) return;
+    const track = document.getElementById('proof-track');
+    const viewport = document.getElementById('proof-viewport');
+    const origCards = track ? [...track.querySelectorAll('.proof-card')] : [];
+    if (!track || !origCards.length) return;
 
-    // Detecta automaticamente quais imagens já existem em public/prints/
-    cards.forEach((card) => {
-      const media = card.querySelector('.proof-media');
-      const img = card.querySelector('.proof-img');
-      if (!media || !img) return;
-      const markEmpty = () => media.classList.add('is-empty');
-      const markLoaded = () => media.classList.remove('is-empty');
-      img.addEventListener('error', markEmpty);
-      img.addEventListener('load', markLoaded);
-      if (img.complete) {
-        if (img.naturalWidth > 0) markLoaded();
-        else markEmpty();
-      }
-    });
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Filtros por categoria (Todos / WhatsApp / Telegram / Gameplay PS5)
-    const filterBtns = document.querySelectorAll('[data-proof-filter]');
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cat = btn.dataset.proofFilter;
-        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        cards.forEach((card) => {
-          const show = cat === 'all' || card.dataset.proofCat === cat;
-          card.classList.toggle('hidden', !show);
-          if (show && window.gsap) {
-            window.gsap.fromTo(card, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity' });
-          }
-        });
+    // Clona os cards uma vez para loop contínuo perfeito sem salto
+    if (!prefersReduced && typeof window.gsap !== 'undefined') {
+      origCards.forEach((card) => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.tabIndex = -1;
+        track.appendChild(clone);
       });
-    });
+    }
 
-    // Lightbox em tela cheia
+    const allCards = [...track.querySelectorAll('.proof-card')];
+
+    // Carrossel girando sozinho com GSAP + pausa suave no hover + setas prev/next
+    let marqueeTween = null;
+    if (!prefersReduced && typeof window.gsap !== 'undefined') {
+      const gsap = window.gsap;
+      marqueeTween = gsap.to(track, {
+        xPercent: -50,
+        duration: 34,
+        ease: 'none',
+        repeat: -1
+      });
+
+      if (viewport) {
+        viewport.addEventListener('mouseenter', () => {
+          gsap.to(marqueeTween, { timeScale: 0, duration: 0.45, ease: 'power2.out' });
+        });
+        viewport.addEventListener('mouseleave', () => {
+          gsap.to(marqueeTween, { timeScale: 1, duration: 0.6, ease: 'power2.out' });
+        });
+      }
+
+      const nudge = (deltaProgress) => {
+        if (!marqueeTween) return;
+        const nextP = (marqueeTween.progress() + deltaProgress + 1) % 1;
+        marqueeTween.progress(nextP);
+      };
+      document.getElementById('proof-prev')?.addEventListener('click', () => nudge(-1 / origCards.length));
+      document.getElementById('proof-next')?.addEventListener('click', () => nudge(1 / origCards.length));
+    }
+
+    // Lightbox em tela cheia (navega pelos 6 prints únicos)
     const lb = document.getElementById('proof-lightbox');
     if (!lb) return;
     const lbImg = document.getElementById('lb-img');
     const lbEmpty = document.getElementById('lb-empty');
-    const lbEmptyHint = document.getElementById('lb-empty-hint');
     const lbBadge = document.getElementById('lb-badge');
     const lbTitle = document.getElementById('lb-caption-title');
     const lbSub = document.getElementById('lb-caption-sub');
     let currentIdx = 0;
 
-    const visibleCards = () => cards.filter((c) => !c.classList.contains('hidden'));
-
     const renderLightbox = (idx) => {
-      const list = visibleCards();
-      if (!list.length) return;
-      currentIdx = ((idx % list.length) + list.length) % list.length;
-      const card = list[currentIdx];
+      currentIdx = ((idx % origCards.length) + origCards.length) % origCards.length;
+      const card = origCards[currentIdx];
       const img = card.querySelector('.proof-img');
-      const media = card.querySelector('.proof-media');
-      const hasImg = img && media && !media.classList.contains('is-empty') && img.naturalWidth > 0;
-
-      if (hasImg) {
+      if (img) {
         lbImg.src = img.getAttribute('src');
         lbImg.alt = img.alt || 'Print ampliado';
         lbImg.classList.remove('hidden');
-        lbEmpty.classList.add('hidden');
-      } else {
-        lbImg.classList.add('hidden');
-        lbEmpty.classList.remove('hidden');
-        if (lbEmptyHint && img) {
-          lbEmptyHint.textContent = `Salve a imagem em public${img.getAttribute('src')} para ela aparecer aqui em tela cheia.`;
-        }
+        if (lbEmpty) lbEmpty.classList.add('hidden');
       }
-
       const badgeEl = card.querySelector('.proof-verified');
       const titleEl = card.querySelector('.proof-caption strong');
       const subEl = card.querySelector('.proof-caption small');
@@ -513,12 +513,11 @@
       if (lbSub) lbSub.textContent = subEl ? subEl.textContent : '';
     };
 
-    const openLightbox = (card) => {
-      const list = visibleCards();
-      const idx = list.indexOf(card);
-      renderLightbox(idx >= 0 ? idx : 0);
+    const openLightbox = (idx) => {
+      renderLightbox(idx);
       lb.classList.remove('hidden');
       document.body.classList.add('modal-open');
+      if (marqueeTween) marqueeTween.pause();
       if (window.gsap) {
         window.gsap.fromTo('.lightbox-body', { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
       }
@@ -527,14 +526,16 @@
     const closeLightbox = () => {
       lb.classList.add('hidden');
       if (!document.querySelector('.modal:not(.hidden)')) document.body.classList.remove('modal-open');
+      if (marqueeTween) marqueeTween.play();
     };
 
-    cards.forEach((card) => {
-      card.addEventListener('click', () => openLightbox(card));
+    allCards.forEach((card) => {
+      const idx = Number(card.dataset.proofIdx) || 0;
+      card.addEventListener('click', () => openLightbox(idx));
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openLightbox(card);
+          openLightbox(idx);
         }
       });
     });

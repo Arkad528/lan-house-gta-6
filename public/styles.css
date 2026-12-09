@@ -3621,3 +3621,89 @@ a {
   width: 100%;
   justify-self: center;
 }
+
+/* =========================================================
+   CARROSSEL INFINITO AUTOMÁTICO DE PROVAS SOCIAIS (GSAP)
+   ========================================================= */
+.proof-carousel-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.proof-carousel-viewport {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 6%, #000000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000000 6%, #000000 94%, transparent 100%);
+}
+
+.proof-track {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  width: max-content;
+  will-change: transform;
+}
+
+.proof-track .proof-card {
+  width: 440px;
+  flex-shrink: 0;
+  transform: none;
+}
+
+.proof-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.proof-ctrl-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(24, 24, 34, 0.9);
+  color: #ffffff;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.proof-ctrl-btn:hover {
+  background: rgba(255, 154, 208, 0.2);
+  border-color: var(--pink);
+  transform: scale(1.08);
+}
+
+.proof-ctrl-hint {
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .proof-track .proof-card {
+    width: 300px;
+  }
+  .proof-carousel-viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 3%, #000000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000000 3%, #000000 97%, transparent 100%);
+  }
+  .proof-ctrl-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof-carousel-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
