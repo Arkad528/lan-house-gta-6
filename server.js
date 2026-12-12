@@ -67,6 +67,12 @@ const ENV = {
   NOWPAYMENTS_IPN_SECRET: process.env.NOWPAYMENTS_IPN_SECRET || '',
   KV_REST_API_URL: (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '',
+  UMAMI_URL: /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.UMAMI_URL || '').replace(/\/+$/, ''))
+    ? String(process.env.UMAMI_URL).replace(/\/+$/, '')
+    : '',
+  UMAMI_WEBSITE_ID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(process.env.UMAMI_WEBSITE_ID || '').trim())
+    ? String(process.env.UMAMI_WEBSITE_ID).trim().toLowerCase()
+    : '',
   CONTACT_DISCORD_URL: /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(String(process.env.CONTACT_DISCORD_URL || '').trim())
     ? String(process.env.CONTACT_DISCORD_URL).trim()
     : 'https://discord.gg/77vjDeMbT',
@@ -415,6 +421,123 @@ const checkoutIpLimiter = makeLimiter(60_000, 15);
 const adminActionLimiter = makeLimiter(60_000, 60);
 const webhookLimiter = makeLimiter(60_000, 30);
 
+// ---------------------------------------------------------------------------
+// Analytics (Umami, opcional): o navegador fala só com este servidor, que
+// repassa o script e os eventos ao Umami na rede interna. Eventos de negócio
+// (login, checkout, compra) saem apenas daqui, nunca do navegador.
+// ---------------------------------------------------------------------------
+const umamiEnabled = () => !!(ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID);
+const UMAMI_FORWARD_HEADERS = ['user-agent', 'accept-language', 'cf-connecting-ip', 'cf-ipcountry', 'cf-region-code', 'cf-ipcity'];
+const UMAMI_SERVER_EVENTS = new Set(['login', 'checkout', 'trial', 'purchase']);
+let umamiScript = { body: null, at: 0 };
+
+// Contexto do visitante (mesmo IP e navegador = mesma sessão no Umami).
+function trackContext(req) {
+  const headers = {};
+  for (const k of UMAMI_FORWARD_HEADERS) {
+    if (req.headers[k]) headers[k] = String(req.headers[k]).slice(0, 512);
+  }
+  const rawHost = String(req.headers.host || '').trim();
+  const hostname = /^[a-zA-Z0-9.-]+$/.test(rawHost) ? rawHost : '';
+  return { headers, hostname };
+}
+
+// Pseudônimo estável do lead: conta leads únicos sem guardar nome ou email.
+function leadId(uid) {
+  return crypto.createHmac('sha256', SECRET).update(`lead:${uid}`).digest('hex').slice(0, 16);
+}
+
+function umamiPost(body, headers) {
+  return fetch(`${ENV.UMAMI_URL}/api/send`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(3000)
+  });
+}
+
+// Fire-and-forget: analytics nunca atrasa nem derruba o fluxo do cliente.
+function trackEvent(ctx, name, data, urlPath = '/') {
+  if (!umamiEnabled() || !ctx) return;
+  const payload = { website: ENV.UMAMI_WEBSITE_ID, url: urlPath, name, data };
+  if (ctx.hostname) payload.hostname = ctx.hostname;
+  umamiPost({ type: 'event', payload }, ctx.headers)
+    .then((r) => r.body?.cancel())
+    .catch((err) => console.error('[playgta6] Umami:', err.message));
+}
+
+function trackPaid(order) {
+  if (!order || order.finalPriceBRL <= 0 || order._tracked) return;
+  Object.defineProperty(order, '_tracked', { value: true, enumerable: false });
+  trackEvent(order._track, 'purchase', {
+    package: order.packageId,
+    method: order.paymentMethod,
+    revenue: order.finalPriceBRL,
+    currency: 'BRL',
+    lead: leadId(order.uid)
+  });
+}
+
+async function serveUmamiScript(res) {
+  const headers = { 'Content-Type': 'application/javascript; charset=utf-8' };
+  if (!umamiEnabled()) {
+    res.writeHead(200, { ...headers, 'Cache-Control': 'no-store' });
+    return res.end('');
+  }
+  if (!umamiScript.body || Date.now() - umamiScript.at > 60 * 60_000) {
+    try {
+      const r = await fetch(`${ENV.UMAMI_URL}/script.js`, { signal: AbortSignal.timeout(3000) });
+      if (!r.ok) throw new Error(`script ${r.status}`);
+      umamiScript = { body: Buffer.from(await r.arrayBuffer()), at: Date.now() };
+    } catch (err) {
+      console.error('[playgta6] Umami script:', err.message);
+      if (!umamiScript.body) {
+        res.writeHead(200, { ...headers, 'Cache-Control': 'no-store' });
+        return res.end('');
+      }
+    }
+  }
+  res.writeHead(200, { ...headers, 'Cache-Control': 'public, max-age=3600' });
+  res.end(umamiScript.body);
+}
+
+async function relayUmamiEvent(req, res) {
+  if (!umamiEnabled()) {
+    res.writeHead(204);
+    return res.end();
+  }
+  let body;
+  try {
+    body = await readJson(req);
+  } catch {
+    return sendJson(res, 400, { error: 'invalid' });
+  }
+  const p = body && body.payload;
+  if (!p || typeof p !== 'object' || !['event', 'identify'].includes(body.type)) return sendJson(res, 400, { error: 'invalid' });
+  if (typeof p.name === 'string' && UMAMI_SERVER_EVENTS.has(p.name)) return sendJson(res, 400, { error: 'invalid' });
+  // O site é sempre o nosso; IP, navegador e horário vêm da requisição, não do corpo.
+  const payload = { ...p, website: ENV.UMAMI_WEBSITE_ID };
+  for (const k of ['ip', 'userAgent', 'timestamp', 'pixel', 'link', 'id', 'salt']) delete payload[k];
+  if (payload.data && typeof payload.data === 'object') {
+    payload.data = { ...payload.data };
+    delete payload.data.revenue;
+    delete payload.data.currency;
+  }
+  const ctx = trackContext(req);
+  const headers = { ...ctx.headers };
+  const cache = req.headers['x-umami-cache'];
+  if (typeof cache === 'string' && cache.length < 2048) headers['x-umami-cache'] = cache;
+  try {
+    const r = await umamiPost({ type: body.type, payload }, headers);
+    const text = (await r.text()).slice(0, 4096);
+    res.writeHead(r.ok ? 200 : 502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(r.ok ? text : '{}');
+  } catch (err) {
+    console.error('[playgta6] Umami send:', err.message);
+    return sendJson(res, 502, {});
+  }
+}
+
 function getSessionUser(req) {
   const data = unsign(parseCookies(req).pg6_session, 'sess');
   return data ? data.u : null;
@@ -522,6 +645,7 @@ async function syncMercadoPagoPayment(order) {
       const approvedAt = Date.parse(data.date_approved || data.date_last_updated || '');
       const sessionMs = order.totalMinutes * 60_000;
       if (Number.isFinite(approvedAt) && Date.now() - approvedAt > sessionMs) {
+        trackPaid(order);
         order.status = 'completed';
       } else {
         enqueueOrActivate(order);
@@ -697,6 +821,7 @@ async function syncNowPaymentsPayment(order) {
       const paidAt = Date.parse(data.updated_at || data.created_at || '');
       const sessionMs = order.totalMinutes * 60_000;
       if (Number.isFinite(paidAt) && Date.now() - paidAt > sessionMs) {
+        trackPaid(order);
         order.status = 'completed';
       } else {
         enqueueOrActivate(order);
@@ -749,6 +874,7 @@ function startSession(order) {
 function enqueueOrActivate(order) {
   if (!order || !['pending'].includes(order.status)) return;
   order.paidAt = new Date().toISOString();
+  trackPaid(order);
   if (!ps5Config.activePlayer && ps5Config.consoleStatus !== 'maintenance') {
     startSession(order);
   } else {
@@ -1064,6 +1190,7 @@ async function oauthCallback(req, res, provider, query) {
     };
     const ttlMs = isAdminUser(user) ? ADMIN_SESSION_TTL_MS : SESSION_TTL_MS;
     setCookie(req, res, 'pg6_session', sign({ t: 'sess', u: user, exp: Date.now() + ttlMs }), ttlMs / 1000);
+    if (safeNext === '/') trackEvent(trackContext(req), 'login', { provider, lead: leadId(user.uid) });
     redirect(res, `${safeNext}?login=ok`);
   } catch (err) {
     console.error('[playgta6] Falha no OAuth:', err.message);
@@ -1193,6 +1320,10 @@ async function handler(req, res) {
   const user = getSessionUser(req);
 
   try {
+    // ---------------- Analytics ----------------
+    if ((req.method === 'GET' || req.method === 'HEAD') && p === '/stats/script.js') return serveUmamiScript(res);
+    if (req.method === 'POST' && p === '/stats/api/send') return relayUmamiEvent(req, res);
+
     // ---------------- Auth ----------------
     const authMatch = p.match(/^\/auth\/(discord|google)(\/callback)?$/);
     if (req.method === 'GET' && authMatch) {
@@ -1284,6 +1415,8 @@ async function handler(req, res) {
         cryptoExtraId: null,
         cryptoWallet: ''
       };
+      // Fora de toda serialização (KV, painel admin): só para o evento de compra.
+      Object.defineProperty(order, '_track', { value: trackContext(req), enumerable: false });
 
       if (order.finalPriceBRL === 0) {
         if (!isAdminUser(user) && (freeTrialUsedUids.has(user.uid) || freeTrialUsedIps.has(ip))) {
@@ -1299,6 +1432,7 @@ async function handler(req, res) {
         order.pixSource = 'free';
         orders.set(orderId, order);
         enqueueOrActivate(order);
+        trackEvent(order._track, 'trial', { package: order.packageId, lead: leadId(user.uid) });
         await persistStateToKv();
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
       }
@@ -1328,6 +1462,12 @@ async function handler(req, res) {
       }
 
       orders.set(orderId, order);
+      trackEvent(order._track, 'checkout', {
+        package: order.packageId,
+        method: order.paymentMethod,
+        value: order.finalPriceBRL,
+        lead: leadId(user.uid)
+      });
       await persistStateToKv();
       return sendJson(res, 200, { ok: true, order: publicOrder(order) });
     }

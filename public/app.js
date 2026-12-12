@@ -992,6 +992,51 @@
   }
 
   // ---------------------------------------------------------------- eventos
+  // ---------------------------------------------------------------- analytics
+  // Umami servido pelo próprio site (/stats); silencioso se o script não carregou.
+  function track(name, data) {
+    try {
+      if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data);
+    } catch {}
+  }
+
+  function placeOf(el) {
+    const box = el.closest('.float-btn, .modal[id], section, header, footer');
+    if (!box) return 'other';
+    if (box.classList.contains('float-btn')) return 'float';
+    if (box.classList.contains('modal')) return box.id.replace(/-modal$/, '');
+    if (box.id) return box.id;
+    if (box.classList.contains('hero')) return 'hero';
+    return box.tagName === 'SECTION' ? 'cta' : box.tagName.toLowerCase();
+  }
+
+  // Um só listener (fase de captura) para todos os CTAs, sem mexer nos handlers existentes.
+  function bindAnalytics() {
+    document.addEventListener(
+      'click',
+      (e) => {
+        const el = e.target instanceof Element ? e.target.closest('a, button') : null;
+        if (!el) return;
+        const where = placeOf(el);
+        if (el.dataset.selectPkg) return track('select_package', { package: el.dataset.selectPkg, where });
+        if (el.hasAttribute('data-open-checkout')) return track('open_checkout', { where });
+        if (el.dataset.pick) return track('pick_package', { package: el.dataset.pick });
+        if (el.dataset.login) return track('login_click', { provider: el.dataset.login });
+        const href = el.getAttribute('href') || '';
+        const channel = /^https:\/\/wa\.me\//.test(href)
+          ? 'whatsapp'
+          : /^https:\/\/discord\.(?:gg|com)\//.test(href)
+          ? 'discord'
+          : '';
+        if (!channel) return;
+        const data = { channel, where };
+        if (where === 'checkout') data.package = state.pkg;
+        track('contact', data);
+      },
+      true
+    );
+  }
+
   function bindEvents() {
     const openLoginBtn = $('btn-open-login');
     if (openLoginBtn) openLoginBtn.addEventListener('click', () => openModal('login-modal'));
@@ -1139,6 +1184,7 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
+    bindAnalytics();
     renderCryptoCoins();
     setupReveal();
     renderAll();
