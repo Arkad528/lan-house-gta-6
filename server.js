@@ -1213,9 +1213,10 @@ function securityHeaders(req, res) {
       "style-src 'self' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.discordapp.com https://*.googleusercontent.com",
-      "script-src 'self'",
+      // Cloudflare Web Analytics: beacon injetado pelo Cloudflare na borda.
+      "script-src 'self' https://static.cloudflareinsights.com",
       "object-src 'none'",
-      "connect-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com",
       'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://vdo.ninja',
       "frame-ancestors 'none'",
       "base-uri 'self'",
