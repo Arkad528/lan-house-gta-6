@@ -262,11 +262,11 @@
       playChime('ready');
       setTimeout(() => playChime('ready'), 1400);
     }
-    toast('É a sua vez! O controle do PS5 está liberado!', 'success');
+    toast('É a sua vez! O controle do console está liberado!', 'success');
     openModal('order-modal');
 
     // Pisca o título da aba caso o jogador esteja em outra aba
-    const origTitle = 'playgta6 — Jogue GTA VI no PS5 por hora';
+    const origTitle = 'playgta6 — Jogue GTA 6 direto no console';
     clearInterval(state.titleAlertTimer);
     let toggle = false;
     state.titleAlertTimer = setInterval(() => {
@@ -276,13 +276,13 @@
         return;
       }
       toggle = !toggle;
-      document.title = toggle ? '🔔 SUA VEZ NO PS5! — playgta6' : origTitle;
+      document.title = toggle ? '🔔 SUA VEZ NO CONSOLE! — playgta6' : origTitle;
     }, 900);
 
     // Notificação nativa do navegador se o usuário permitiu
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        new Notification('playgta6 — É a sua vez no PS5!', {
+        new Notification('playgta6 — É a sua vez!', {
           body: 'O console foi liberado. Volte para a aba para pegar seu PIN e jogar GTA VI.'
         });
       } catch {}
@@ -304,7 +304,7 @@
       $('o-sound-prompt-text').replaceChildren(
         document.createTextNode('Quer receber um '),
         el('strong', '', 'aviso sonoro'),
-        document.createTextNode(' assim que o PS5 ficar livre para você?')
+        document.createTextNode(' assim que o console ficar livre para você?')
       );
       $('btn-sound-enable').textContent = '🔔 Sim, me avise com som';
       $('btn-sound-dismiss').textContent = 'Agora não';
@@ -493,7 +493,7 @@
       if (headline) headline.textContent = 'Ninguém na frente. Pagou, jogou.';
       if (sub) sub.textContent = 'Seu tempo só começa a contar quando o controle for liberado para você.';
       if (waitEl) waitEl.textContent = 'Imediato';
-      if (note) note.textContent = 'Escolha por onde prefere chamar para liberar seu acesso ao PS5.';
+      if (note) note.textContent = 'Escolha por onde prefere chamar para liberar seu acesso ao console.';
       if (list) list.classList.add('hidden');
       return;
     }
@@ -702,17 +702,17 @@
       const bumpNote = state.bump ? ` + adicional de 30 min extras (total ${duration(c.minutes)} por ${totalStr})` : '';
       switch (state.pkg) {
         case 'trial_5m':
-          return `Olá! Quero jogar GTA 6 por ${money(c.pkgPix)} (Teste de 5 minutos no PS5 — playgta6)${bumpNote}. Como faço para pagar e começar?`;
+          return `Olá! Quero jogar GTA 6 por ${money(c.pkgPix)} (Teste de 5 minutos direto no console — playgta6)${bumpNote}. Como faço para pagar e começar?`;
         case 'hour_1h':
-          return `Olá! Quero assinar a Sessão de 1 Hora (60 min) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero assinar a Sessão de 1 Hora (60 min) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'combo_2h':
-          return `Olá! Quero assinar o Combo 2h15 (2h + 15 min grátis) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero assinar o Combo 2h15 (2h + 15 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'pass_4h':
-          return `Olá! Quero assinar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero assinar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'pass_8h':
-          return `Olá! Quero assinar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI no PS5 (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero assinar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         default:
-          return `Olá! Quero assinar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI no PS5 (playgta6) por ${totalStr}.`;
+          return `Olá! Quero assinar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI direto no console (playgta6) por ${totalStr}.`;
       }
     };
 

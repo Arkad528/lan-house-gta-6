@@ -621,9 +621,9 @@
 
     const entries = [
       { title: 'Lucas M. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
-      { title: 'Gabriel S. garantiu a sessão', desc: 'Combo 2h15 no PS5' },
+      { title: 'Gabriel S. garantiu a sessão', desc: 'Combo 2h15 direto no console' },
       { title: 'Matheus R. acabou de assinar', desc: '5 minutos por R$ 1' },
-      { title: 'Rafael C. entrou para jogar', desc: 'Sessão de 1 hora no PS5' },
+      { title: 'Rafael C. entrou para jogar', desc: 'Sessão de 1 hora no console' },
       { title: 'Pedro H. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
       { title: 'Bruno K. garantiu o VIP', desc: 'Maratona 10 horas + Save Próprio' }
     ];
