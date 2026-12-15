@@ -197,6 +197,19 @@
         cmpTl.to('.compare-slash', { scaleX: 1, duration: 0.45, ease: 'power4.inOut' }, 1.25);
       }
 
+      if (document.querySelector('.compat-grid')) {
+        gsap.from('.compat-card', {
+          y: 30,
+          scale: 0.92,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: 'back.out(1.4)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.compat-grid', start: 'top 86%', once: true }
+        });
+      }
+
       if (document.querySelector('.trust-strip')) {
         gsap.from('.trust-pill', {
           y: 22,
@@ -374,27 +387,52 @@
     }
   }
 
-  // Controle de visibilidade do vídeo de fundo: só revela quando o YouTube já está tocando (sem botões |< || >|)
+  // Controle de visibilidade do vídeo de fundo + prevenção do erro 153 do YouTube
   function initHeroVideoShield() {
     const iframe = document.getElementById('hero-yt-video');
     if (!iframe) return;
-    const ytOrigin = 'https://www.youtube-nocookie.com';
+
+    // Garante parâmetro origin dinâmico para evitar Erro 153 do YouTube em produção/localhost
+    try {
+      if (window.location.origin && window.location.origin.startsWith('http')) {
+        const u = new URL(iframe.src);
+        if (u.searchParams.get('origin') !== window.location.origin) {
+          u.searchParams.set('origin', window.location.origin);
+          iframe.src = u.toString();
+        }
+      }
+    } catch {}
+
+    let ytOrigin = 'https://www.youtube.com';
+    try {
+      ytOrigin = new URL(iframe.src).origin;
+    } catch {}
+
     let showTimer = null;
+    let revealed = false;
+
+    const revealVideo = () => {
+      if (revealed) return;
+      revealed = true;
+      if (window.gsap) window.gsap.to(iframe, { opacity: 0.92, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
+      else iframe.style.opacity = '0.92';
+    };
 
     const hideVideo = () => {
       clearTimeout(showTimer);
       showTimer = null;
+      revealed = false;
       if (window.gsap) window.gsap.to(iframe, { opacity: 0, duration: 0.35, overwrite: 'auto' });
       else iframe.style.opacity = '0';
     };
 
     const showVideoDelayed = () => {
-      if (showTimer) return;
-      showTimer = setTimeout(() => {
-        if (window.gsap) window.gsap.to(iframe, { opacity: 1, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
-        else iframe.style.opacity = '1';
-      }, 1600);
+      if (showTimer || revealed) return;
+      showTimer = setTimeout(revealVideo, 1400);
     };
+
+    // Fallback garantido: revela o vídeo após 1.8s mesmo se o navegador bloquear postMessage
+    setTimeout(revealVideo, 1800);
 
     const subscribe = () => {
       try {
@@ -483,6 +521,25 @@
       };
       document.getElementById('proof-prev')?.addEventListener('click', () => nudge(-1 / origCards.length));
       document.getElementById('proof-next')?.addEventListener('click', () => nudge(1 / origCards.length));
+
+      // Slide do meio maior que os outros para facilitar a leitura
+      if (viewport) {
+        gsap.ticker.add(() => {
+          const vpRect = viewport.getBoundingClientRect();
+          if (!vpRect.width) return;
+          const vpCenter = vpRect.left + vpRect.width / 2;
+          const halfSpan = vpRect.width * 0.48;
+          allCards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenter = rect.left + rect.width / 2;
+            const dist = Math.min(1, Math.abs(cardCenter - vpCenter) / halfSpan);
+            const scale = 1.12 - dist * 0.24;
+            const opacity = 1 - dist * 0.34;
+            gsap.set(card, { scale, opacity, zIndex: dist < 0.28 ? 5 : 1 });
+            card.classList.toggle('is-center', dist < 0.28);
+          });
+        });
+      }
     }
 
     // Lightbox em tela cheia (navega pelos 6 prints únicos)
@@ -554,15 +611,90 @@
     });
   }
 
+  // Popup de FOMO discreto (sem localização, 1º após ~20s, próximos bem espaçados)
+  function initFomoPopup() {
+    const popup = document.getElementById('fomo-popup');
+    const titleEl = document.getElementById('fomo-title');
+    const descEl = document.getElementById('fomo-desc');
+    const closeBtn = document.getElementById('fomo-close');
+    if (!popup || !titleEl || !descEl) return;
+
+    const entries = [
+      { title: 'Lucas M. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
+      { title: 'Gabriel S. garantiu a sessão', desc: 'Combo 2h15 no PS5' },
+      { title: 'Matheus R. acabou de assinar', desc: '5 minutos por R$ 1' },
+      { title: 'Rafael C. entrou para jogar', desc: 'Sessão de 1 hora no PS5' },
+      { title: 'Pedro H. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
+      { title: 'Bruno K. garantiu o VIP', desc: 'Maratona 10 horas + Save Próprio' }
+    ];
+
+    let idx = 0;
+    let dismissed = false;
+    let hideTimer = null;
+    let nextTimer = null;
+
+    const hidePopup = () => {
+      clearTimeout(hideTimer);
+      if (window.gsap) {
+        window.gsap.to(popup, {
+          y: 16,
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power2.in',
+          onComplete: () => popup.classList.add('hidden')
+        });
+      } else {
+        popup.classList.add('hidden');
+      }
+    };
+
+    const showNext = () => {
+      if (dismissed || document.hidden) {
+        nextTimer = setTimeout(showNext, 45_000);
+        return;
+      }
+      const item = entries[idx % entries.length];
+      idx += 1;
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+      popup.classList.remove('hidden');
+
+      if (window.gsap) {
+        window.gsap.fromTo(
+          popup,
+          { y: 20, opacity: 0, scale: 0.95 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }
+        );
+      }
+
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hidePopup, 6000);
+      // Próximos bem espaçados (entre 75s e 105s) sem frequência alta
+      const nextDelay = 75_000 + Math.floor(Math.random() * 30_000);
+      nextTimer = setTimeout(showNext, nextDelay);
+    };
+
+    closeBtn?.addEventListener('click', () => {
+      dismissed = true;
+      clearTimeout(nextTimer);
+      hidePopup();
+    });
+
+    // Primeiro popup após ~20 segundos de site aberto
+    nextTimer = setTimeout(showNext, 20_000);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initHeroVideoShield();
       initProofGallery();
+      initFomoPopup();
       initAnimations();
     });
   } else {
     initHeroVideoShield();
     initProofGallery();
+    initFomoPopup();
     initAnimations();
   }
 })();

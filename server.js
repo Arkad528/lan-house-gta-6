@@ -58,6 +58,10 @@ const ENV = {
   ),
   DISCORD_CLIENT_ID: process.env.DISCORD_CLIENT_ID || '',
   DISCORD_CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET || '',
+  DISCORD_BOT_TOKEN: (process.env.DISCORD_BOT_TOKEN || '').trim(),
+  DISCORD_CHANNEL_ID: /^\d{15,25}$/.test(String(process.env.DISCORD_CHANNEL_ID || '').trim())
+    ? String(process.env.DISCORD_CHANNEL_ID).trim()
+    : '',
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
   MP_ACCESS_TOKEN: process.env.MP_ACCESS_TOKEN || '',
@@ -834,6 +838,83 @@ async function syncNowPaymentsPayment(order) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Discord Feedbacks (Bot API + Cache 5 min + Filtro ✅ + Sem menções brutas)
+// ---------------------------------------------------------------------------
+let discordFeedbackCache = { fetchedAt: 0, items: [] };
+const DISCORD_FEEDBACK_TTL_MS = 5 * 60_000;
+
+function cleanDiscordText(raw) {
+  return String(raw || '')
+    .replace(/<@!?\d+>/g, '')
+    .replace(/<@&\d+>/g, '')
+    .replace(/<#\d+>/g, '')
+    .replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, ':$1:')
+    .replace(/@(everyone|here)/gi, '')
+    .replace(/[\u0000-\u001f<>`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 360);
+}
+
+function buildDiscordAvatarUrl(author) {
+  const id = String(author?.id || '');
+  if (author?.avatar && /^[a-zA-Z0-9_]+$/.test(author.avatar) && /^\d{15,25}$/.test(id)) {
+    return `https://cdn.discordapp.com/avatars/${id}/${author.avatar}.png?size=96`;
+  }
+  let idx = 0;
+  try {
+    if (/^\d{15,25}$/.test(id)) idx = Number((BigInt(id) >> 22n) % 6n);
+  } catch {}
+  return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+}
+
+async function getDiscordFeedbacks() {
+  if (!ENV.DISCORD_BOT_TOKEN || !ENV.DISCORD_CHANNEL_ID) {
+    return { configured: false, items: [] };
+  }
+  const now = Date.now();
+  if (discordFeedbackCache.fetchedAt && now - discordFeedbackCache.fetchedAt < DISCORD_FEEDBACK_TTL_MS) {
+    return { configured: true, items: discordFeedbackCache.items };
+  }
+  try {
+    const r = await fetch(`https://discord.com/api/v10/channels/${ENV.DISCORD_CHANNEL_ID}/messages?limit=50`, {
+      headers: { Authorization: `Bot ${ENV.DISCORD_BOT_TOKEN}` },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) {
+      return { configured: true, items: discordFeedbackCache.items };
+    }
+    const msgs = await r.json();
+    if (!Array.isArray(msgs)) {
+      return { configured: true, items: discordFeedbackCache.items };
+    }
+    const items = [];
+    for (const m of msgs) {
+      if (!m || !m.author || m.author.bot) continue;
+      const hasCheck =
+        Array.isArray(m.reactions) &&
+        m.reactions.some((rx) => rx?.emoji && (rx.emoji.name === '✅' || rx.emoji.name === 'white_check_mark'));
+      if (!hasCheck) continue;
+      const text = cleanDiscordText(m.content);
+      if (!text) continue;
+      items.push({
+        id: String(m.id || ''),
+        author: clip(m.author.global_name || m.author.username, 40) || 'Jogador',
+        avatarUrl: buildDiscordAvatarUrl(m.author),
+        content: text,
+        timestamp: m.timestamp || null
+      });
+      if (items.length >= 12) break;
+    }
+    discordFeedbackCache = { fetchedAt: now, items };
+    return { configured: true, items };
+  } catch (err) {
+    console.error('[playgta6] Falha ao buscar feedbacks do Discord:', err.message);
+    return { configured: true, items: discordFeedbackCache.items };
+  }
+}
+
 function sortKeysRecursive(val) {
   if (Array.isArray(val)) return val.map(sortKeysRecursive);
   if (val && typeof val === 'object') {
@@ -1351,6 +1432,11 @@ async function handler(req, res) {
     }
 
     // ---------------- Público ----------------
+    if (req.method === 'GET' && p === '/api/discord-feedbacks') {
+      const data = await getDiscordFeedbacks();
+      return sendJson(res, 200, { ok: true, ...data });
+    }
+
     if (req.method === 'GET' && p === '/api/config') {
       await syncStateFromKv(false);
       const cid = url.searchParams.get('cid');

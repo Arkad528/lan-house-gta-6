@@ -13,11 +13,11 @@
   };
 
   const BUTTON_LABELS = {
-    trial_5m: 'Jogar GTA 6 por R$ 1',
-    hour_1h: 'Assinar 1 hora',
-    combo_2h: 'Assinar Combo 2h15',
-    pass_4h: 'Assinar 4h45',
-    pass_8h: 'Assinar 10h + Save'
+    trial_5m: 'Jogar 5 minutos',
+    hour_1h: 'Jogar 1 hora',
+    combo_2h: 'Jogar 2h15',
+    pass_4h: 'Jogar 4h45',
+    pass_8h: 'Jogar 10 horas'
   };
 
   const AUTH_ERRORS = {
@@ -351,6 +351,49 @@
     renderStage();
     renderPlans();
     renderCheckout();
+  }
+
+  async function loadDiscordFeedbacks() {
+    const sec = $('depoimentos');
+    const grid = $('discord-fb-grid');
+    if (!sec || !grid) return;
+    try {
+      const { ok, data } = await api('/api/discord-feedbacks');
+      if (!ok || !data || !Array.isArray(data.items) || data.items.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      grid.replaceChildren();
+      data.items.forEach((item) => {
+        const card = el('article', 'fb-card spotlight-card');
+        const head = el('div', 'fb-head');
+        const img = document.createElement('img');
+        img.className = 'fb-avatar';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.src = item.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png';
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
+        };
+        const meta = el('div', 'fb-meta');
+        meta.append(el('strong', '', item.author || 'Jogador'), el('span', '', '✓ Verificado no Discord'));
+        head.append(img, meta);
+
+        const text = el('p', 'fb-text', item.content || '');
+        card.append(head, text);
+        if (item.timestamp) {
+          const d = new Date(item.timestamp);
+          if (!Number.isNaN(d.getTime())) {
+            card.append(el('small', 'fb-date', d.toLocaleDateString('pt-BR')));
+          }
+        }
+        grid.append(card);
+      });
+    } catch {
+      sec.classList.add('hidden');
+    }
   }
 
   // ---------------------------------------------------------------- render
@@ -1188,7 +1231,7 @@
     renderCryptoCoins();
     setupReveal();
     renderAll();
-    await Promise.all([loadMe(), loadConfig()]);
+    await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks()]);
     handleReturnFromLogin();
 
     setInterval(() => {
