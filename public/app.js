@@ -1237,5 +1237,16 @@
     setInterval(() => {
       if (!document.hidden) loadConfig();
     }, 8000);
+
+    const stickyBar = $('mobile-sticky-cta');
+    if (stickyBar) {
+      const updateSticky = () => {
+        const show = window.scrollY > 420;
+        stickyBar.classList.toggle('is-visible', show);
+        document.body.classList.toggle('has-sticky-cta', show);
+      };
+      window.addEventListener('scroll', updateSticky, { passive: true });
+      updateSticky();
+    }
   });
 })();
