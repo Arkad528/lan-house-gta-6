@@ -4202,3 +4202,456 @@ a {
     bottom: 78px;
   }
 }
+
+/* =========================================================
+   MODAL DE ASSINATURA (CHECKOUT) — REFINO VISUAL
+   ========================================================= */
+#checkout-modal .modal-card {
+  max-width: 520px;
+  background: linear-gradient(180deg, #1b1b25 0%, var(--surface) 38%);
+  border-color: rgba(249, 180, 196, 0.18);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  animation: checkoutIn 0.32s var(--ease);
+}
+
+@keyframes checkoutIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+#checkout-modal .modal-head h3 {
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+#checkout-modal [data-close-modal] {
+  transition: transform 0.2s var(--ease), background 0.15s;
+}
+
+#checkout-modal [data-close-modal]:hover {
+  transform: rotate(90deg);
+}
+
+/* Planos: duração + preço em duas linhas */
+#checkout-modal .plan-picker {
+  gap: 8px;
+}
+
+#checkout-modal .plan-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  padding: 14px 4px 10px;
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease), box-shadow 0.15s;
+}
+
+#checkout-modal .plan-chip:hover {
+  transform: translateY(-2px);
+}
+
+#checkout-modal .chip-time {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.15;
+  text-align: center;
+}
+
+#checkout-modal .chip-price {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#checkout-modal .chip-tag {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--peach);
+  color: #1a1206;
+  white-space: nowrap;
+}
+
+#checkout-modal .chip-tag-best {
+  background: linear-gradient(135deg, #ff9ad0 0%, #ffd28a 100%);
+}
+
+#checkout-modal .plan-chip.is-active {
+  border-color: var(--pink);
+  background: linear-gradient(180deg, rgba(249, 180, 196, 0.18) 0%, rgba(249, 180, 196, 0.06) 100%);
+  box-shadow: 0 0 0 1px var(--pink), 0 6px 18px rgba(249, 180, 196, 0.18);
+}
+
+#checkout-modal .plan-chip.is-active .chip-price {
+  color: var(--pink);
+}
+
+/* Order bump: destaque quando marcado */
+#checkout-modal .bump {
+  transition: border-color 0.15s, background 0.15s;
+}
+
+#checkout-modal .bump:hover {
+  border-color: rgba(248, 213, 163, 0.6);
+}
+
+#checkout-modal .bump:has(input:checked) {
+  border-style: solid;
+  border-color: var(--peach);
+  background: rgba(248, 213, 163, 0.08);
+}
+
+/* Resumo */
+#checkout-modal .receipt {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+#checkout-modal .receipt-row span:first-child {
+  color: var(--text);
+}
+
+#checkout-modal .receipt-row.good span:first-child {
+  color: var(--green);
+}
+
+#checkout-modal .receipt-total .price {
+  font-size: 1.6rem;
+}
+
+/* Botões de canal */
+#checkout-modal .contact-stack .btn {
+  transition: transform 0.15s var(--ease), box-shadow 0.15s, filter 0.15s;
+}
+
+#checkout-modal .contact-stack .btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+#checkout-modal .btn-whatsapp:hover {
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.35);
+}
+
+#checkout-modal .btn-discord:hover {
+  box-shadow: 0 10px 26px rgba(88, 101, 242, 0.35);
+}
+
+@media (max-width: 520px) {
+  #checkout-modal .modal-card {
+    padding: 18px;
+  }
+  #checkout-modal .plan-picker {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 14px;
+  }
+  #checkout-modal .promo-timer-info small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #checkout-modal .modal-card { animation: none; }
+  #checkout-modal .plan-chip:hover,
+  #checkout-modal .contact-stack .btn:hover { transform: none; }
+}
+
+/* =========================================================
+   FEEDBACKS DO DISCORD — LUMINOSO E SUAVE
+   ========================================================= */
+.section-discord-fb {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-discord-fb::before {
+  content: '';
+  position: absolute;
+  inset: 10% 5% 5%;
+  z-index: -1;
+  background:
+    radial-gradient(45% 55% at 25% 40%, rgba(88, 101, 242, 0.20), transparent 70%),
+    radial-gradient(40% 50% at 75% 60%, rgba(249, 180, 196, 0.16), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.section-discord-fb .fb-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, rgba(120, 130, 255, 0.10) 0%, rgba(249, 180, 196, 0.06) 55%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(20, 20, 30, 0.82);
+  border: 1px solid rgba(160, 170, 255, 0.28);
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    0 0 36px rgba(88, 101, 242, 0.16);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+  animation: fbGlow 6s ease-in-out infinite;
+}
+
+/* Aspas decorativas */
+.section-discord-fb .fb-card::before {
+  content: '\201C';
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  font-family: Georgia, serif;
+  font-size: 6rem;
+  line-height: 1;
+  color: rgba(249, 180, 196, 0.13);
+  pointer-events: none;
+}
+
+/* Brilho suave que passa pelo card */
+.section-discord-fb .fb-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease);
+  pointer-events: none;
+}
+
+.section-discord-fb .fb-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(190, 196, 255, 0.6);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px rgba(0, 0, 0, 0.4),
+    0 0 50px rgba(120, 130, 255, 0.32),
+    0 0 80px rgba(249, 180, 196, 0.14);
+}
+
+.section-discord-fb .fb-card:hover::after {
+  transform: translateX(120%);
+}
+
+.section-discord-fb .fb-card:nth-child(3n + 2) { animation-delay: -2s; }
+.section-discord-fb .fb-card:nth-child(3n + 3) { animation-delay: -4s; }
+
+@keyframes fbGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.35), 0 0 30px rgba(88,101,242,0.14); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset, 0 10px 30px rgba(0,0,0,0.35), 0 0 46px rgba(150,140,255,0.26); }
+}
+
+.section-discord-fb .fb-avatar {
+  width: 46px;
+  height: 46px;
+  border: 2px solid transparent;
+  background: linear-gradient(#141420, #141420) padding-box,
+              linear-gradient(135deg, #8b93ff, #f9b4c4) border-box;
+  box-shadow: 0 0 16px rgba(139, 147, 255, 0.45);
+}
+
+.section-discord-fb .fb-meta span {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 229, 138, 0.12);
+  border: 1px solid rgba(16, 229, 138, 0.3);
+  color: #6ff5b8;
+  text-shadow: 0 0 8px rgba(16, 229, 138, 0.45);
+}
+
+.section-discord-fb .fb-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #f1f0ff;
+}
+
+.section-discord-fb .fb-date {
+  color: rgba(200, 200, 230, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-discord-fb .fb-card { animation: none; }
+  .section-discord-fb .fb-card::after { display: none; }
+}
+
+/* Painel admin: aviso para trocar o PIN após cada sessão */
+.pin-warn {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #ff8a8a;
+}
+.pin-warn.hidden { display: none; }
+
+/* Plano 1h: preço base sem riscado */
+.plan-old.plan-old-base { text-decoration: none; }
+
+/* Garantia (antes: política de reembolso) */
+.pill.pill-green {
+  background: rgba(16, 229, 138, 0.12);
+  border: 1px solid rgba(16, 229, 138, 0.35);
+  color: #6ff5b8;
+}
+.policy-fine {
+  margin-top: 14px;
+  font-size: 0.74rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Disponibilidade real do console no checkout */
+.avail-box .promo-clock {
+  font-size: 1rem;
+  background: linear-gradient(135deg, #10e58a 0%, #7cf7c4 100%);
+  box-shadow: 0 4px 16px rgba(16, 229, 138, 0.3);
+}
+.avail-box {
+  border-color: rgba(16, 229, 138, 0.4);
+  background: linear-gradient(135deg, rgba(16, 229, 138, 0.12) 0%, rgba(56, 232, 255, 0.08) 100%);
+  box-shadow: 0 0 22px rgba(16, 229, 138, 0.1);
+}
+.avail-box .promo-dot { background: #10e58a; box-shadow: 0 0 10px #10e58a; }
+.avail-box .promo-timer-info small { color: #c9f7e3; }
+.avail-box.is-busy {
+  border-color: rgba(255, 184, 77, 0.45);
+  background: linear-gradient(135deg, rgba(255, 184, 77, 0.14) 0%, rgba(255, 77, 166, 0.08) 100%);
+}
+.avail-box.is-busy .promo-dot { background: #ffb84d; box-shadow: 0 0 10px #ffb84d; }
+.avail-box.is-busy .promo-clock { background: linear-gradient(135deg, #ffd28a 0%, #ff9ad0 100%); }
+.avail-box.is-busy .promo-timer-info small { color: #ffe6c2; }
+.avail-box.is-off { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); }
+.avail-box.is-off .promo-dot { background: #888; box-shadow: none; animation: none; }
+.avail-box.is-off .promo-clock { background: #444; color: #ddd; box-shadow: none; }
+
+/* Checkout: passos rápidos */
+.fast-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.fast-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: var(--text-3);
+}
+.fast-steps li span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+.fast-steps li.is-done { color: var(--green); }
+.fast-steps li.is-done span { background: var(--green); border-color: var(--green); color: #04150c; }
+.fast-steps li.is-next { color: var(--text); font-weight: 600; }
+.fast-steps li.is-next span {
+  border-color: #25d366;
+  color: #25d366;
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6);
+  animation: stepPulse 1.6s ease-out infinite;
+}
+@keyframes stepPulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(37, 211, 102, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fast-steps li.is-next span { animation: none; }
+}
+
+/* Oferta para quem já testou (volta ao site) */
+.trial-upsell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  top: 76px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, calc(100% - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.16), rgba(249, 180, 196, 0.12)), rgba(18, 18, 26, 0.95);
+  border: 1px solid rgba(37, 211, 102, 0.45);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(37, 211, 102, 0.18);
+  backdrop-filter: blur(10px);
+  animation: checkoutIn 0.4s var(--ease);
+}
+.trial-upsell-text { flex: 1; min-width: 0; }
+.trial-upsell-text strong { display: block; font-size: 0.88rem; }
+.trial-upsell-text small { display: block; font-size: 0.76rem; color: var(--text-2); }
+.trial-upsell .btn { white-space: nowrap; }
+.trial-upsell-close {
+  background: none;
+  border: 0;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 4px;
+}
+.trial-upsell-close:hover { color: var(--text); }
+
+/* Hero no celular: CTA principal visível já na primeira tela */
+@media (max-width: 640px) {
+  .hero {
+    min-height: auto;
+    padding: 92px 0 36px;
+  }
+  .vi-emblem {
+    width: 84px;
+  }
+  .hero-lockup {
+    gap: 10px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(1.9rem, 8.6vw, 2.5rem);
+  }
+  .hero-sub {
+    font-size: 0.92rem;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Botões sobem para logo abaixo do texto; o comparativo de preço vem depois */
+  .hero-copy .hero-actions {
+    order: 3;
+  }
+  .hero-copy .hero-anchor-pill {
+    order: 4;
+    margin-top: 14px;
+  }
+  .hero-copy .hero-trust-row {
+    order: 5;
+  }
+}

@@ -13,7 +13,7 @@
   };
 
   const BUTTON_LABELS = {
-    trial_5m: 'Jogar 5 minutos',
+    trial_5m: 'Testar agora por R$ 1',
     hour_1h: 'Jogar 1 hora',
     combo_2h: 'Jogar 2h15',
     pass_4h: 'Jogar 4h45',
@@ -139,29 +139,34 @@
     if (!box || !clockEl) return;
     stopPromoTimer();
 
-    const KEY = 'pg6_promo_end_v2';
-    const DURATION_MS = 59 * 60_000 + 59 * 1000;
-    let endAt = Number(sessionStorage.getItem(KEY) || 0);
-    if (!Number.isFinite(endAt) || endAt <= Date.now() + 15_000) {
-      endAt = Date.now() + DURATION_MS;
-      sessionStorage.setItem(KEY, String(endAt));
-    }
-
-    const tick = () => {
-      let leftSec = Math.floor((endAt - Date.now()) / 1000);
-      if (leftSec <= 0) {
-        endAt = Date.now() + DURATION_MS;
-        sessionStorage.setItem(KEY, String(endAt));
-        leftSec = Math.floor(DURATION_MS / 1000);
+    // Mostra a disponibilidade REAL do console (status e fila vindos do servidor)
+    const titleEl = $('avail-title');
+    const subEl = $('avail-sub');
+    const render = () => {
+      const pub = state.pub || {};
+      const status = pub.emergencyOffline ? 'maintenance' : pub.consoleStatus || 'online';
+      const wait = pub.queueSummary ? pub.queueSummary.estimatedWaitMinutesForNewPlayer || 0 : 0;
+      const ahead = pub.queueSummary ? pub.queueSummary.peopleAheadCount || 0 : 0;
+      box.classList.remove('is-busy', 'is-off');
+      if (status === 'maintenance') {
+        box.classList.add('is-off');
+        titleEl.textContent = 'Console em manutenção';
+        subEl.textContent = 'Chame no atendimento para reservar o próximo horário';
+        clockEl.textContent = 'Pausa';
+      } else if (status === 'busy' || ahead > 0) {
+        box.classList.add('is-busy');
+        titleEl.textContent = ahead > 0 ? `${ahead} ${ahead === 1 ? 'pessoa' : 'pessoas'} na sua frente` : 'Console em uso agora';
+        subEl.textContent = 'Garanta seu lugar na fila chamando agora';
+        clockEl.textContent = wait > 0 ? `~${wait} min` : 'Em breve';
+      } else {
+        titleEl.textContent = 'Console livre agora';
+        subEl.textContent = 'Chame agora e jogue em poucos minutos';
+        clockEl.textContent = 'Livre';
       }
-      const m = Math.floor(leftSec / 60);
-      const s = leftSec % 60;
-      clockEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      box.classList.toggle('is-urgent', leftSec <= 120);
     };
 
-    tick();
-    state.promoTimer = setInterval(tick, 1000);
+    render();
+    state.promoTimer = setInterval(render, 5000);
   }
 
   function openModal(id) {
@@ -364,6 +369,15 @@
         return;
       }
       grid.replaceChildren();
+      // Prova social com número real: quantas avaliações verificadas existem no Discord
+      const trust = $('hero-trust-link');
+      if (trust) {
+        const n = data.items.length;
+        trust.textContent = `★ ${n} ${n === 1 ? 'avaliação verificada' : 'avaliações verificadas'} no Discord`;
+        trust.setAttribute('href', '#depoimentos');
+      }
+      const head = sec.querySelector('.sec-sub');
+      if (head) head.textContent = `${data.items.length} feedbacks reais puxados automaticamente do nosso canal oficial de avaliações no Discord.`;
       data.items.forEach((item) => {
         const card = el('article', 'fb-card spotlight-card');
         const head = el('div', 'fb-head');
@@ -1154,9 +1168,21 @@
     });
 
     $('btn-submit-order').addEventListener('click', () => submitOrder(false));
+    const waContactBtn = $('btn-contact-whatsapp');
+    if (waContactBtn) {
+      waContactBtn.addEventListener('click', () => {
+        if (state.pkg === 'trial_5m') {
+          try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
+        }
+        toast('Abrindo o WhatsApp… sua mensagem já está pronta, é só apertar enviar ✓', 'success');
+      });
+    }
     const dcContactBtn = $('btn-contact-discord');
     if (dcContactBtn) {
       dcContactBtn.addEventListener('click', () => {
+        if (state.pkg === 'trial_5m') {
+          try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
+        }
         const txt = dcContactBtn.dataset.orderMsg;
         if (txt && navigator.clipboard) {
           navigator.clipboard.writeText(txt).catch(() => {});
@@ -1225,6 +1251,46 @@
     });
   }
 
+  // Oferta para quem já pediu o teste de R$ 1 e voltou ao site:
+  // o R$ 1 do teste vira desconto no Combo 2h15 (a equipe aplica pelo WhatsApp).
+  function showTrialUpsell() {
+    let since = 0;
+    try {
+      if (localStorage.getItem('pg6_trial_offer_off')) return;
+      since = Number(localStorage.getItem('pg6_trial_contact') || 0);
+    } catch {
+      return;
+    }
+    const age = Date.now() - since;
+    if (!since || age < 10 * 60_000 || age > 7 * 24 * 60 * 60_000) return;
+
+    const combo = PKG.combo_2h;
+    const price = money(Math.max(0, (combo.price || 32.85) - 1));
+    const waNum = String(state.contacts.whatsappNumber || '555195738373').replace(/\D/g, '');
+    const msg = `Olá! Já fiz o teste de 5 minutos e curti. Quero o Combo 2h15 com o desconto do teste (R$ 1 abatido) por ${price}. Como faço para pagar?`;
+
+    const bar = el('div', 'trial-upsell');
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Oferta para quem já testou');
+    const txt = el('div', 'trial-upsell-text');
+    txt.append(el('strong', '', 'Curtiu o teste? Seu R$ 1 vira desconto 🎮'), el('small', '', `Combo 2h15 por ${price} — é só chamar.`));
+    const cta = el('a', 'btn btn-whatsapp btn-sm', 'Quero o Combo');
+    cta.href = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    cta.target = '_blank';
+    cta.rel = 'noopener noreferrer';
+    cta.addEventListener('click', () => track('trial_upsell_click', {}));
+    const close = el('button', 'trial-upsell-close', '✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Fechar oferta');
+    close.addEventListener('click', () => {
+      try { localStorage.setItem('pg6_trial_offer_off', '1'); } catch {}
+      bar.remove();
+    });
+    bar.append(txt, cta, close);
+    document.body.append(bar);
+    track('trial_upsell_view', {});
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     bindAnalytics();
@@ -1233,6 +1299,7 @@
     renderAll();
     await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks()]);
     handleReturnFromLogin();
+    showTrialUpsell();
 
     setInterval(() => {
       if (!document.hidden) loadConfig();

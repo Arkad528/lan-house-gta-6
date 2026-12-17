@@ -102,6 +102,8 @@
     $('cfg-status').value = c.consoleStatus || 'online';
     $('cfg-ip').value = c.ps5LocalIp || '';
     $('cfg-pin').value = c.remotePlayPin || '';
+    const pinWarn = $('cfg-pin-warn');
+    if (pinWarn) pinWarn.classList.toggle('hidden', !c.pinRotationNeeded);
     $('cfg-mode').value = c.connectionMode || 'parsec_chiaki';
     $('cfg-parsec').value = c.parsecInviteUrl || '';
 

@@ -56,7 +56,7 @@
         <a href="#provas">Provas Reais</a>
         <a href="#planos">Planos</a>
         <a href="#como-funciona">Como Funciona</a>
-        <a href="#reembolso">Reembolso</a>
+        <a href="#garantia">Garantia</a>
       </nav>
 
       <div class="nav-actions">
@@ -131,7 +131,7 @@
           </div>
 
           <div class="hero-trust-row">
-            <a href="#provas" class="hero-trust-link">★ 4.9/5 · Ver prints reais</a>
+            <a href="#provas" class="hero-trust-link" id="hero-trust-link">★ Avaliações reais · Ver prints</a>
             <span class="hero-trust-sep" aria-hidden="true">·</span>
             <span>⚡ Liberação rápida</span>
             <span class="hero-trust-sep" aria-hidden="true">·</span>
@@ -452,16 +452,15 @@
               <span class="plan-duration">1h (60 min)</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">De R$ 24,90<span class="price-slash" aria-hidden="true"></span></span>
+              <span class="plan-old plan-old-base">Preço base por hora</span>
               <span class="plan-amount" data-price="hour_1h">R$ 16,65</span>
               <span class="plan-rate">R$ 16,65/h</span>
-              <span class="plan-save">Economize R$ 8,25</span>
             </div>
             <ul class="plan-features">
               <li>60 minutos de sessão contínua</li>
-              <li>33% OFF sobre o valor normal</li>
+              <li>Ideal para conhecer o jogo com calma</li>
             </ul>
-            <p class="plan-nudge">Por <strong>+R$ 16,20</strong> o Combo 2h15 te dá mais que o dobro do tempo, com 15 min grátis.</p>
+            <p class="plan-nudge">Por <strong>+R$ 16,20</strong> o Combo 2h15 te dá <strong>mais que o dobro</strong> do tempo, com 15 min grátis.</p>
             <button type="button" class="btn btn-outline btn-block btn-dopamine" data-select-pkg="hour_1h">Jogar 1 hora</button>
           </article>
 
@@ -605,28 +604,29 @@
       </div>
     </section>
 
-    <!-- Política de Reembolso (Sem Reembolso) -->
-    <section class="section" id="reembolso">
+    <!-- Garantia técnica (política de reembolso fica no texto miúdo) -->
+    <section class="section" id="garantia">
       <div class="container">
         <div class="policy-card reveal">
           <div class="policy-head">
-            <span class="pill pill-red">Política de Reembolso</span>
-            <h2>Todas as contratações são finais — sem reembolso</h2>
+            <span class="pill pill-green">🛡️ Garantia playgta6</span>
+            <h2>Seu tempo de jogo está protegido</h2>
           </div>
           <div class="policy-grid">
             <div class="policy-item">
-              <strong>Sem estorno após confirmação</strong>
-              <p>Por se tratar de serviço digital com entrega imediata e reserva exclusiva de tempo no console, <strong>não realizamos reembolso</strong> em nenhuma hipótese após a confirmação do pagamento ou liberação do acesso.</p>
+              <strong>Caiu? A gente repõe</strong>
+              <p>Se o nosso console ou servidor tiver qualquer instabilidade durante a sua sessão, o tempo afetado é <strong>reposto integralmente</strong> em minutos extras.</p>
             </div>
             <div class="policy-item">
-              <strong>Teste por R$ 1 antes de assinar um pacote</strong>
-              <p>Disponibilizamos <strong>5 minutos por apenas R$ 1</strong> justamente para você testar sua internet, latência e controles antes de contratar qualquer pacote maior.</p>
+              <strong>Teste por R$ 1 antes de tudo</strong>
+              <p>Jogue <strong>5 minutos por apenas R$ 1</strong> e confira sua internet, a latência e o controle antes de pegar qualquer pacote.</p>
             </div>
             <div class="policy-item">
-              <strong>Suporte em caso de falha técnica</strong>
-              <p>Se houver qualquer instabilidade comprovada do nosso console ou servidor durante sua sessão, o tempo afetado é <strong>reposto integralmente em minutos extras</strong>, sem reembolso financeiro.</p>
+              <strong>Seu relógio só roda jogando</strong>
+              <p>O tempo só começa a contar quando a equipe libera o console pra você — nunca durante a espera.</p>
             </div>
           </div>
+          <p class="policy-fine" id="reembolso">Por ser um serviço digital com entrega imediata e reserva de horário no console, não há estorno em dinheiro após a liberação do acesso; falhas técnicas do nosso lado são compensadas em tempo de jogo.</p>
         </div>
       </div>
     </section>
@@ -654,7 +654,7 @@
           <a href="#provas">Provas Reais</a>
           <a href="#planos">Planos e Preços</a>
           <a href="#como-funciona">Como Funciona</a>
-          <a href="#reembolso">Política de Reembolso (Sem reembolso)</a>
+          <a href="#garantia">Garantia e Reembolso</a>
         </div>
         <div class="footer-contacts">
           <a class="btn btn-whatsapp btn-sm" href="https://wa.me/555195738373" target="_blank" rel="noopener noreferrer">
@@ -668,7 +668,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>playgta6 · Atendimento via WhatsApp e Discord · Vendas finais (sem reembolso)</span>
+        <span>playgta6 · Atendimento via WhatsApp e Discord · Tempo reposto em caso de falha técnica</span>
         <span class="footer-cities">VICE CITY &nbsp;·&nbsp; LEONIDA &nbsp;·&nbsp; CONSOLE CLOUD</span>
       </div>
     </div>
@@ -709,25 +709,26 @@
         <button type="button" class="icon-btn" data-close-modal aria-label="Fechar">✕</button>
       </div>
 
-      <div class="promo-timer" id="checkout-promo-timer" role="timer" aria-live="off">
+      <!-- Disponibilidade real do console (status/fila definidos no painel admin) -->
+      <div class="promo-timer avail-box" id="checkout-promo-timer" aria-live="polite">
         <div class="promo-timer-info">
           <span class="promo-dot" aria-hidden="true"></span>
           <div>
-            <strong>Preço promocional ativo</strong>
-            <small>Valor com desconto garantido enquanto o tempo correr</small>
+            <strong id="avail-title">Console livre agora</strong>
+            <small id="avail-sub">Chame agora e jogue em poucos minutos</small>
           </div>
         </div>
-        <div class="promo-clock" id="checkout-promo-clock">59:59</div>
+        <div class="promo-clock" id="checkout-promo-clock">Livre</div>
       </div>
 
       <div class="block">
         <span class="field-label">Plano selecionado</span>
         <div class="plan-picker" id="plan-picker">
-          <button type="button" class="plan-chip" data-pick="trial_5m">5 min · R$ 1</button>
-          <button type="button" class="plan-chip" data-pick="hour_1h">1 hora</button>
-          <button type="button" class="plan-chip" data-pick="combo_2h">2h15</button>
-          <button type="button" class="plan-chip" data-pick="pass_4h">4h45</button>
-          <button type="button" class="plan-chip" data-pick="pass_8h">10h + Save</button>
+          <button type="button" class="plan-chip" data-pick="trial_5m"><span class="chip-time">5 min</span><span class="chip-price">R$ 1</span></button>
+          <button type="button" class="plan-chip" data-pick="hour_1h"><span class="chip-time">1 hora</span><span class="chip-price">R$ 16,65</span></button>
+          <button type="button" class="plan-chip" data-pick="combo_2h"><span class="chip-tag">Popular</span><span class="chip-time">2h15</span><span class="chip-price">R$ 32,85</span></button>
+          <button type="button" class="plan-chip" data-pick="pass_4h"><span class="chip-time">4h45</span><span class="chip-price">R$ 63,65</span></button>
+          <button type="button" class="plan-chip" data-pick="pass_8h"><span class="chip-tag chip-tag-best">Melhor</span><span class="chip-time">10h + Save</span><span class="chip-price">R$ 119,90</span></button>
         </div>
       </div>
 
@@ -790,7 +791,12 @@
             Assinar pelo Discord
           </a>
         </div>
-        <p class="checkout-reassure">⚡ A mensagem do seu plano já vai preenchida · Seu tempo só começa a contar quando liberar.</p>
+        <ol class="fast-steps" aria-label="Como funciona a liberação">
+          <li class="is-done"><span>✓</span>Plano escolhido</li>
+          <li class="is-next"><span>2</span>Mensagem pronta — é só enviar</li>
+          <li><span>3</span>Acesso liberado e jogando</li>
+        </ol>
+        <p class="checkout-reassure">⚡ Sem cadastro e sem formulário · Seu tempo só começa a contar quando liberar.</p>
       </div>
     </div>
   </div>
@@ -889,8 +895,8 @@
   <div class="fomo-popup hidden" id="fomo-popup" role="status" aria-live="polite">
     <span class="fomo-pulse" aria-hidden="true"></span>
     <div class="fomo-body">
-      <strong id="fomo-title">Lucas M. acabou de assinar</strong>
-      <small id="fomo-desc">Teste de 5 minutos por R$ 1</small>
+      <strong id="fomo-title"></strong>
+      <small id="fomo-desc"></small>
     </div>
     <button type="button" class="fomo-close" id="fomo-close" aria-label="Fechar aviso">✕</button>
   </div>
