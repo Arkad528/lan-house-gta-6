@@ -96,6 +96,9 @@ const mpMode = () => {
 const npEnabled = () => !!ENV.NOWPAYMENTS_API_KEY;
 // Modo de teste fica DESLIGADO automaticamente se Mercado Pago ou NOWPayments estiverem ativos (a menos que DEMO_MODE=true explícito)
 const isDemoMode = () => {
+  // Nunca permite "simular pagamento" com token de produção do Mercado Pago ou em produção,
+  // mesmo que DEMO_MODE=true esteja configurado por engano.
+  if (mpMode() === 'prod' || process.env.NODE_ENV === 'production') return false;
   if (ENV.DEMO_MODE_RAW === 'false') return false;
   if (ENV.DEMO_MODE_RAW === 'true') return true;
   if (mpEnabled() || npEnabled()) return false;
@@ -125,6 +128,7 @@ const ps5Config = {
   emergencyOffline: false,
   ps5LocalIp: '192.168.1.150',
   remotePlayPin: '48291033',
+  pinRotationNeeded: false, // true quando uma sessão terminou e o PIN/link ainda não foi trocado
   connectionMode: 'parsec_chiaki',
   parsecInviteUrl: 'https://parsec.gg/g/playgta6-ps5',
   streamMode: 'youtube',
@@ -158,6 +162,13 @@ const orders = new Map(); // orderId -> order
 const viewers = new Map(); // clientId -> lastSeen
 const freeTrialUsedUids = new Set();
 const freeTrialUsedIps = new Set();
+// Pedidos que já viraram sessão ou foram cancelados: não podem ser rehidratados pelo token
+const consumedOrderIds = new Set();
+function markOrderConsumed(id) {
+  if (!id) return;
+  consumedOrderIds.add(String(id));
+  if (consumedOrderIds.size > 2000) consumedOrderIds.delete(consumedOrderIds.values().next().value);
+}
 
 // ---------------------------------------------------------------------------
 // Estado compartilhado opcional (Upstash Redis via REST, 0 deps)
@@ -208,6 +219,7 @@ async function syncStateFromKv(force) {
     }
     if (Array.isArray(snap.freeTrialUsedUids)) snap.freeTrialUsedUids.forEach((u) => freeTrialUsedUids.add(u));
     if (Array.isArray(snap.freeTrialUsedIps)) snap.freeTrialUsedIps.forEach((i) => freeTrialUsedIps.add(i));
+    if (Array.isArray(snap.consumedOrderIds)) snap.consumedOrderIds.forEach((id) => markOrderConsumed(id));
   } catch (err) {
     console.error('[playgta6] KV load erro:', err.message);
   }
@@ -229,7 +241,8 @@ async function persistStateToKv() {
         .slice(-150)
         .map(({ pixQrBase64, ...rest }) => rest),
       freeTrialUsedUids: [...freeTrialUsedUids].slice(-500),
-      freeTrialUsedIps: [...freeTrialUsedIps].slice(-500)
+      freeTrialUsedIps: [...freeTrialUsedIps].slice(-500),
+      consumedOrderIds: [...consumedOrderIds].slice(-1000)
     };
     await fetch(ENV.KV_REST_API_URL, {
       method: 'POST',
@@ -340,10 +353,14 @@ function setCookie(req, res, name, value, maxAgeSec) {
 
 function getIp(req) {
   if (ENV.TRUST_PROXY) {
-    const realIp = req.headers['x-real-ip'];
-    if (realIp) return String(realIp).split(',')[0].trim();
+    // Atrás do Cloudflare, o CF sobrescreve cf-connecting-ip: o cliente não consegue forjar.
+    // (Defina TRUST_CF_HEADER=false se o domínio NÃO passa pelo proxy do Cloudflare.)
+    const cfIp = req.headers['cf-connecting-ip'];
+    if (cfIp && process.env.TRUST_CF_HEADER !== 'false') return String(cfIp).trim();
+    // X-Real-IP e a 1ª entrada do X-Forwarded-For vêm do cliente; a última é a que o proxy anexou.
     if (req.headers['x-forwarded-for']) {
-      return String(req.headers['x-forwarded-for']).split(',')[0].trim();
+      const hops = String(req.headers['x-forwarded-for']).split(',').map((s) => s.trim()).filter(Boolean);
+      if (hops.length) return hops[hops.length - 1];
     }
   }
   return req.socket?.remoteAddress || 'unknown';
@@ -652,6 +669,10 @@ async function syncMercadoPagoPayment(order) {
         trackPaid(order);
         order.status = 'completed';
       } else {
+        // Pedido reconstruído pelo token: dá só o tempo que resta desde a aprovação
+        if (order.rehydrated && Number.isFinite(approvedAt)) {
+          order.totalMinutes = Math.max(1, Math.floor((sessionMs - (Date.now() - approvedAt)) / 60_000));
+        }
         enqueueOrActivate(order);
       }
     } else if (data.status === 'cancelled' || data.status === 'rejected') {
@@ -843,9 +864,11 @@ async function syncNowPaymentsPayment(order) {
 // ---------------------------------------------------------------------------
 let discordFeedbackCache = { fetchedAt: 0, items: [] };
 const DISCORD_FEEDBACK_TTL_MS = 5 * 60_000;
+// Reações que aprovam um feedback para aparecer no site
+const DISCORD_APPROVE_EMOJIS = new Set(['✅', 'white_check_mark', '❤️', '❤', '🔥']);
 
 function cleanDiscordText(raw) {
-  return String(raw || '')
+  const text = String(raw || '')
     .replace(/<@!?\d+>/g, '')
     .replace(/<@&\d+>/g, '')
     .replace(/<#\d+>/g, '')
@@ -853,8 +876,8 @@ function cleanDiscordText(raw) {
     .replace(/@(everyone|here)/gi, '')
     .replace(/[\u0000-\u001f<>`]/g, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 360);
+    .trim();
+  return text.length > 360 ? text.slice(0, 357).trimEnd() + '…' : text;
 }
 
 function buildDiscordAvatarUrl(author) {
@@ -894,7 +917,7 @@ async function getDiscordFeedbacks() {
       if (!m || !m.author || m.author.bot) continue;
       const hasCheck =
         Array.isArray(m.reactions) &&
-        m.reactions.some((rx) => rx?.emoji && (rx.emoji.name === '✅' || rx.emoji.name === 'white_check_mark'));
+        m.reactions.some((rx) => rx?.emoji && DISCORD_APPROVE_EMOJIS.has(rx.emoji.name));
       if (!hasCheck) continue;
       const text = cleanDiscordText(m.content);
       if (!text) continue;
@@ -941,6 +964,7 @@ function verifyNowPaymentsIpn(bodyObj, sigHeader) {
 // ---------------------------------------------------------------------------
 function startSession(order) {
   order.status = 'active';
+  markOrderConsumed(order.orderId);
   ps5Config.activePlayer = {
     orderId: order.orderId,
     uid: order.uid,
@@ -974,6 +998,10 @@ function finishActive() {
   if (ps5Config.activePlayer) {
     const done = orders.get(ps5Config.activePlayer.orderId);
     if (done) done.status = 'completed';
+    markOrderConsumed(ps5Config.activePlayer.orderId);
+    // O jogador que saiu conhece o PIN/link atual: o admin precisa trocá-los no console/Parsec
+    ps5Config.pinRotationNeeded = true;
+    console.warn('[playgta6] Sessão encerrada: troque o PIN do Remote Play / link do Parsec antes do próximo jogador.');
   }
   ps5Config.activePlayer = null;
   advanceQueue();
@@ -1568,6 +1596,10 @@ async function handler(req, res) {
       // Rehidrata pedido a partir do token assinado HMAC em caso de reinicialização do servidor
       if (!o) {
         const tok = unsign(url.searchParams.get('ot') || '', 'ord');
+        if (tok && tok.id === id && tok.uid === user.uid && consumedOrderIds.has(id)) {
+          // Pedido já jogado ou cancelado: não volta a ser "pendente"
+          return sendJson(res, 410, { error: 'Este pedido já foi utilizado ou cancelado.' });
+        }
         if (tok && tok.id === id && tok.uid === user.uid) {
           const createdMs = Number.isFinite(tok.ca) ? tok.ca : Date.now();
           o = {
@@ -1590,12 +1622,18 @@ async function handler(req, res) {
             npPaymentId: tok.npId || null,
             pixPayload: '',
             pixQrBase64: null,
-            cryptoWallet: ''
+            cryptoWallet: '',
+            rehydrated: true
           };
           orders.set(id, o);
           if (o.pixSource === 'free') {
-            if (Date.now() - createdMs > o.totalMinutes * 60_000) o.status = 'completed';
-            else enqueueOrActivate(o);
+            // Concede só o tempo que ainda resta desde a criação, nunca o pacote inteiro de novo
+            const leftMin = Math.floor((o.totalMinutes * 60_000 - (Date.now() - createdMs)) / 60_000);
+            if (leftMin < 1) o.status = 'completed';
+            else {
+              o.totalMinutes = leftMin;
+              enqueueOrActivate(o);
+            }
           }
         }
       }
@@ -1745,12 +1783,17 @@ async function handler(req, res) {
         }
         str('streamTitle', 100);
         str('ps5LocalIp', 45);
+        const prevPin = ps5Config.remotePlayPin;
+        const prevParsec = ps5Config.parsecInviteUrl;
         str('remotePlayPin', 20);
         if (typeof c.parsecInviteUrl === 'string' && c.parsecInviteUrl.trim()) {
           if (!isValidHttpsUrl(c.parsecInviteUrl)) {
             return sendJson(res, 400, { error: 'Link Parsec/WebRTC deve começar com https:// válido.' });
           }
           ps5Config.parsecInviteUrl = clip(c.parsecInviteUrl, 300);
+        }
+        if (ps5Config.remotePlayPin !== prevPin || ps5Config.parsecInviteUrl !== prevParsec) {
+          ps5Config.pinRotationNeeded = false;
         }
 
         // Mercado Pago & NOWPayments (salvos em memória e persistidos no .env local quando possível)
@@ -1822,6 +1865,7 @@ async function handler(req, res) {
             if (o.status === 'active') finishActive();
             ps5Config.queue = ps5Config.queue.filter((q) => q.orderId !== o.orderId);
             o.status = 'cancelled';
+            markOrderConsumed(o.orderId);
             break;
           case 'kick_player':
             finishActive();
@@ -1833,6 +1877,7 @@ async function handler(req, res) {
             ps5Config.queue.forEach((q) => {
               const qo = orders.get(q.orderId);
               if (qo) qo.status = 'cancelled';
+              markOrderConsumed(q.orderId);
             });
             ps5Config.queue = [];
             break;
@@ -1847,6 +1892,7 @@ async function handler(req, res) {
             ps5Config.queue.forEach((q) => {
               const qo = orders.get(q.orderId);
               if (qo) qo.status = 'cancelled';
+              markOrderConsumed(q.orderId);
             });
             ps5Config.queue = [];
             if (body.stopProcess === true) {

@@ -56,17 +56,17 @@
     const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     heroTl
       .from('.hero-video-wrap', { scale: 1.1, duration: 1.45 }, 0)
-      .from('.vi-emblem', { scale: 0.76, y: 28, opacity: 0, duration: 0.95 }, 0.1)
+      .from('.vi-emblem', { scale: 0.85, y: 16, opacity: 0, duration: 0.5 }, 0)
       .from(
         ['.eyebrow-hero', '.hero-copy h1', '.hero-sub'],
         {
-          y: 28,
+          y: 14,
           opacity: 0,
-          duration: 0.78,
-          stagger: 0.08,
+          duration: 0.4,
+          stagger: 0.04,
           clearProps: 'transform,opacity'
         },
-        0.2
+        0
       )
       .from(
         '.hero-anchor-pill',
@@ -74,21 +74,21 @@
           y: 22,
           scale: 0.95,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.45,
           clearProps: 'transform,opacity'
         },
-        0.44
+        0.12
       )
       .from(
         '.hero-actions .btn',
         {
-          y: 20,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.09,
-          clearProps: 'transform,opacity'
+          // Botão visível desde o 1º quadro (só um leve deslize, sem sumir)
+          y: 10,
+          duration: 0.4,
+          stagger: 0.05,
+          clearProps: 'transform'
         },
-        0.58
+        0
       )
       .from(
         '.hero-scroll-cue',
@@ -611,7 +611,7 @@
     });
   }
 
-  // Popup de FOMO discreto (sem localização, 1º após ~20s, próximos bem espaçados)
+  // Popup de prova social: avaliações reais do Discord (1º após 10s, depois a cada 90s)
   function initFomoPopup() {
     const popup = document.getElementById('fomo-popup');
     const titleEl = document.getElementById('fomo-title');
@@ -619,14 +619,25 @@
     const closeBtn = document.getElementById('fomo-close');
     if (!popup || !titleEl || !descEl) return;
 
-    const entries = [
-      { title: 'Lucas M. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
-      { title: 'Gabriel S. garantiu a sessão', desc: 'Combo 2h15 direto no console' },
-      { title: 'Matheus R. acabou de assinar', desc: '5 minutos por R$ 1' },
-      { title: 'Rafael C. entrou para jogar', desc: 'Sessão de 1 hora no console' },
-      { title: 'Pedro H. acabou de assinar', desc: 'Teste de 5 minutos por R$ 1' },
-      { title: 'Bruno K. garantiu o VIP', desc: 'Maratona 10 horas + Save Próprio' }
-    ];
+    // Avaliações REAIS do canal de feedback do Discord (sem nomes inventados).
+    // Sem avaliações disponíveis, o popup simplesmente não aparece.
+    let entries = [];
+    const snippet = (txt) => {
+      const t = String(txt || '').replace(/\s+/g, ' ').trim();
+      return t.length > 70 ? `“${t.slice(0, 67).trimEnd()}…”` : `“${t}”`;
+    };
+    fetch('/api/discord-feedbacks', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items)) return;
+        entries = data.items
+          .filter((it) => it && it.author && it.content)
+          .map((it) => ({ title: `⭐ ${it.author} avaliou no Discord`, desc: snippet(it.content) }));
+      })
+      .catch(() => {});
+
+    const FIRST_DELAY_MS = 10_000;  // 1º popup: 10s após abrir o site
+    const REPEAT_DELAY_MS = 90_000; // próximos: a cada 1min30
 
     let idx = 0;
     let dismissed = false;
@@ -649,8 +660,17 @@
     };
 
     const showNext = () => {
-      if (dismissed || document.hidden) {
-        nextTimer = setTimeout(showNext, 45_000);
+      if (dismissed) return;
+      if (document.hidden) {
+        // Aba em segundo plano: mostra 10s depois que o usuário voltar
+        document.addEventListener('visibilitychange', () => {
+          clearTimeout(nextTimer);
+          nextTimer = setTimeout(showNext, FIRST_DELAY_MS);
+        }, { once: true });
+        return;
+      }
+      if (!entries.length) {
+        nextTimer = setTimeout(showNext, REPEAT_DELAY_MS);
         return;
       }
       const item = entries[idx % entries.length];
@@ -669,9 +689,7 @@
 
       clearTimeout(hideTimer);
       hideTimer = setTimeout(hidePopup, 6000);
-      // Próximos bem espaçados (entre 75s e 105s) sem frequência alta
-      const nextDelay = 75_000 + Math.floor(Math.random() * 30_000);
-      nextTimer = setTimeout(showNext, nextDelay);
+      nextTimer = setTimeout(showNext, REPEAT_DELAY_MS);
     };
 
     closeBtn?.addEventListener('click', () => {
@@ -680,8 +698,7 @@
       hidePopup();
     });
 
-    // Primeiro popup após ~20 segundos de site aberto
-    nextTimer = setTimeout(showNext, 20_000);
+    nextTimer = setTimeout(showNext, FIRST_DELAY_MS);
   }
 
   if (document.readyState === 'loading') {
