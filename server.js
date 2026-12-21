@@ -80,7 +80,7 @@ const ENV = {
   CONTACT_DISCORD_URL: /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(String(process.env.CONTACT_DISCORD_URL || '').trim())
     ? String(process.env.CONTACT_DISCORD_URL).trim()
     : 'https://discord.gg/77vjDeMbT',
-  CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195738373').replace(/\D/g, ''),
+  CONTACT_WHATSAPP_NUMBER: (process.env.CONTACT_WHATSAPP_NUMBER || '555195605366').replace(/\D/g, ''),
   DEMO_MODE_RAW: process.env.DEMO_MODE,
   TRUST_PROXY: process.env.TRUST_PROXY === 'true' || !!process.env.RENDER
 };

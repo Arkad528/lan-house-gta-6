@@ -69,7 +69,7 @@
     usdtRate: 5,
     contacts: {
       discordUrl: 'https://discord.gg/77vjDeMbT',
-      whatsappNumber: '555195738373'
+      whatsappNumber: '555195605366'
     },
     pub: null,
     order: null,
@@ -735,7 +735,7 @@
 
     const waBtn = $('btn-contact-whatsapp');
     if (waBtn) {
-      const waNum = String(state.contacts.whatsappNumber || '555195738373').replace(/\D/g, '');
+      const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
       waBtn.href = `https://wa.me/${waNum}?text=${encMsg}`;
     }
 
@@ -1266,7 +1266,7 @@
 
     const combo = PKG.combo_2h;
     const price = money(Math.max(0, (combo.price || 32.85) - 1));
-    const waNum = String(state.contacts.whatsappNumber || '555195738373').replace(/\D/g, '');
+    const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
     const msg = `Olá! Já fiz o teste de 5 minutos e curti. Quero o Combo 2h15 com o desconto do teste (R$ 1 abatido) por ${price}. Como faço para pagar?`;
 
     const bar = el('div', 'trial-upsell');
