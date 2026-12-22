@@ -135,8 +135,13 @@ const ps5Config = {
   streamSourceUrl: 'https://www.youtube.com/embed/QdBZY2fkU-0?autoplay=1&mute=1&loop=1&playlist=QdBZY2fkU-0&controls=1&rel=0',
   streamTitle: 'Sessão GTA VI • PS5 #01',
   activePlayer: null, // { orderId, uid, name, totalMinutes, remainingSeconds, startedAt }
-  queue: [] // [{ orderId, uid, name, totalMinutes, joinedAt }]
+  queue: [], // [{ orderId, uid, name, totalMinutes, joinedAt }]
+  trialSales: [] // timestamps (ms) de testes de 5 min realmente vendidos, para o popup do site
 };
+
+function logTrialSale() {
+  ps5Config.trialSales = [...ps5Config.trialSales, Date.now()].slice(-10);
+}
 
 const packagesConfig = {
   bumpPriceBRL: 7.9,
@@ -860,12 +865,13 @@ async function syncNowPaymentsPayment(order) {
 }
 
 // ---------------------------------------------------------------------------
-// Discord Feedbacks (Bot API + Cache 5 min + Filtro ✅ + Sem menções brutas)
+// Discord Feedbacks (Bot API + Cache 5 min + Sem menções brutas)
+// feedbacks.json: cópia usada enquanto o Discord não responde (ex.: token inválido)
 // ---------------------------------------------------------------------------
-let discordFeedbackCache = { fetchedAt: 0, items: [] };
+let discordFeedbackCache = { fetchedAt: 0, items: require('./feedbacks.json') };
 const DISCORD_FEEDBACK_TTL_MS = 5 * 60_000;
-// Reações que aprovam um feedback para aparecer no site
-const DISCORD_APPROVE_EMOJIS = new Set(['✅', 'white_check_mark', '❤️', '❤', '🔥']);
+// Reação que esconde uma mensagem do site
+const DISCORD_HIDE_EMOJI = '❌';
 
 function cleanDiscordText(raw) {
   const text = String(raw || '')
@@ -877,7 +883,7 @@ function cleanDiscordText(raw) {
     .replace(/[\u0000-\u001f<>`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return text.length > 360 ? text.slice(0, 357).trimEnd() + '…' : text;
+  return text.length > 900 ? text.slice(0, 897).trimEnd() + '…' : text;
 }
 
 function buildDiscordAvatarUrl(author) {
@@ -894,14 +900,14 @@ function buildDiscordAvatarUrl(author) {
 
 async function getDiscordFeedbacks() {
   if (!ENV.DISCORD_BOT_TOKEN || !ENV.DISCORD_CHANNEL_ID) {
-    return { configured: false, items: [] };
+    return { configured: false, items: discordFeedbackCache.items };
   }
   const now = Date.now();
   if (discordFeedbackCache.fetchedAt && now - discordFeedbackCache.fetchedAt < DISCORD_FEEDBACK_TTL_MS) {
     return { configured: true, items: discordFeedbackCache.items };
   }
   try {
-    const r = await fetch(`https://discord.com/api/v10/channels/${ENV.DISCORD_CHANNEL_ID}/messages?limit=50`, {
+    const r = await fetch(`https://discord.com/api/v10/channels/${ENV.DISCORD_CHANNEL_ID}/messages?limit=100`, {
       headers: { Authorization: `Bot ${ENV.DISCORD_BOT_TOKEN}` },
       signal: AbortSignal.timeout(8000)
     });
@@ -914,11 +920,10 @@ async function getDiscordFeedbacks() {
     }
     const items = [];
     for (const m of msgs) {
-      if (!m || !m.author || m.author.bot) continue;
-      const hasCheck =
-        Array.isArray(m.reactions) &&
-        m.reactions.some((rx) => rx?.emoji && DISCORD_APPROVE_EMOJIS.has(rx.emoji.name));
-      if (!hasCheck) continue;
+      // Só mensagens normais de clientes: sem bots, respostas (type 19) ou admins
+      if (!m || !m.author || m.author.bot || m.type !== 0) continue;
+      if (ENV.ADMIN_DISCORD_IDS.has(m.author.id)) continue;
+      if (Array.isArray(m.reactions) && m.reactions.some((rx) => rx?.emoji?.name === DISCORD_HIDE_EMOJI)) continue;
       const text = cleanDiscordText(m.content);
       if (!text) continue;
       items.push({
@@ -928,7 +933,6 @@ async function getDiscordFeedbacks() {
         content: text,
         timestamp: m.timestamp || null
       });
-      if (items.length >= 12) break;
     }
     discordFeedbackCache = { fetchedAt: now, items };
     return { configured: true, items };
@@ -980,6 +984,7 @@ function enqueueOrActivate(order) {
   if (!order || !['pending'].includes(order.status)) return;
   order.paidAt = new Date().toISOString();
   trackPaid(order);
+  if (order.packageId === 'trial_5m' && order.finalPriceBRL > 0 && !order.rehydrated && !isDemoMode()) logTrialSale();
   if (!ps5Config.activePlayer && ps5Config.consoleStatus !== 'maintenance') {
     startSession(order);
   } else {
@@ -1465,6 +1470,16 @@ async function handler(req, res) {
       return sendJson(res, 200, { ok: true, ...data });
     }
 
+    if (req.method === 'GET' && p === '/api/trial-sales') {
+      await syncStateFromKv(false);
+      const now = Date.now();
+      const minutesAgo = ps5Config.trialSales
+        .filter((t) => now - t < 7 * 24 * 60 * 60_000)
+        .map((t) => Math.floor((now - t) / 60_000))
+        .reverse();
+      return sendJson(res, 200, { ok: true, minutesAgo });
+    }
+
     if (req.method === 'GET' && p === '/api/config') {
       await syncStateFromKv(false);
       const cid = url.searchParams.get('cid');
@@ -1872,6 +1887,9 @@ async function handler(req, res) {
             break;
           case 'add_15m':
             if (ps5Config.activePlayer) ps5Config.activePlayer.remainingSeconds += 15 * 60;
+            break;
+          case 'log_trial_sale':
+            logTrialSale();
             break;
           case 'clear_queue':
             ps5Config.queue.forEach((q) => {

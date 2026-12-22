@@ -378,28 +378,20 @@
       </div>
     </section>
 
-    <!-- Seção 2b: Depoimentos reais do canal do Discord (/api/discord-feedbacks) -->
-    <section class="section section-discord-fb" id="depoimentos" aria-label="Depoimentos verificados do Discord">
+    <!-- Seção 2b: Carrossel com os feedbacks do canal do Discord (/api/discord-feedbacks) -->
+    <section class="section section-discord-fb" id="depoimentos" aria-label="Feedbacks do Discord">
       <div class="container">
         <div class="sec-head sec-head-center reveal">
           <span class="eyebrow eyebrow-pink">DIRETO DO NOSSO DISCORD</span>
           <h2>O que a galera está falando após jogar</h2>
-          <p class="sec-sub">Feedbacks reais puxados automaticamente do nosso canal oficial de avaliações no Discord.</p>
+          <p class="sec-sub">Feedbacks reais do nosso canal no Discord.</p>
         </div>
 
-        <div class="fb-grid" id="discord-fb-grid">
-          <article class="fb-card fb-skeleton" aria-hidden="true">
-            <div class="fb-head"><span class="fb-skel-avatar"></span><div class="fb-skel-meta"><span></span><span></span></div></div>
-            <div class="fb-skel-lines"><span></span><span></span><span></span></div>
-          </article>
-          <article class="fb-card fb-skeleton" aria-hidden="true">
-            <div class="fb-head"><span class="fb-skel-avatar"></span><div class="fb-skel-meta"><span></span><span></span></div></div>
-            <div class="fb-skel-lines"><span></span><span></span><span></span></div>
-          </article>
-          <article class="fb-card fb-skeleton" aria-hidden="true">
-            <div class="fb-head"><span class="fb-skel-avatar"></span><div class="fb-skel-meta"><span></span><span></span></div></div>
-            <div class="fb-skel-lines"><span></span><span></span><span></span></div>
-          </article>
+        <div class="fb-track" id="discord-fb-track" tabindex="0" role="group" aria-label="Carrossel de feedbacks"></div>
+
+        <div class="proof-carousel-controls">
+          <button type="button" class="proof-ctrl-btn" id="fb-prev" aria-label="Feedback anterior">‹</button>
+          <button type="button" class="proof-ctrl-btn" id="fb-next" aria-label="Próximo feedback">›</button>
         </div>
       </div>
     </section>
@@ -911,7 +903,7 @@
     </div>
   </div>
 
-  <!-- Popup de FOMO (canto inferior esquerdo, sem localização, baixa frequência) -->
+  <!-- Popup de compras reais do teste (canto inferior esquerdo, sem nome nem localização) -->
   <div class="fomo-popup hidden" id="fomo-popup" role="status" aria-live="polite">
     <span class="fomo-pulse" aria-hidden="true"></span>
     <div class="fomo-body">

@@ -360,26 +360,25 @@
 
   async function loadDiscordFeedbacks() {
     const sec = $('depoimentos');
-    const grid = $('discord-fb-grid');
-    if (!sec || !grid) return;
+    const track = $('discord-fb-track');
+    if (!sec || !track) return;
     try {
       const { ok, data } = await api('/api/discord-feedbacks');
       if (!ok || !data || !Array.isArray(data.items) || data.items.length === 0) {
         sec.classList.add('hidden');
         return;
       }
-      grid.replaceChildren();
       // Prova social com número real: quantas avaliações verificadas existem no Discord
       const trust = $('hero-trust-link');
       if (trust) {
         const n = data.items.length;
-        trust.textContent = `★ ${n} ${n === 1 ? 'avaliação verificada' : 'avaliações verificadas'} no Discord`;
+        trust.textContent = `★ ${n} ${n === 1 ? 'feedback real' : 'feedbacks reais'} no Discord`;
         trust.setAttribute('href', '#depoimentos');
       }
       const head = sec.querySelector('.sec-sub');
-      if (head) head.textContent = `${data.items.length} feedbacks reais puxados automaticamente do nosso canal oficial de avaliações no Discord.`;
+      if (head) head.textContent = `${data.items.length} feedbacks reais do nosso canal no Discord. Arraste para ver todos.`;
       data.items.forEach((item) => {
-        const card = el('article', 'fb-card spotlight-card');
+        const card = el('article', 'fb-card');
         const head = el('div', 'fb-head');
         const img = document.createElement('img');
         img.className = 'fb-avatar';
@@ -392,7 +391,7 @@
           img.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
         };
         const meta = el('div', 'fb-meta');
-        meta.append(el('strong', '', item.author || 'Jogador'), el('span', '', '✓ Verificado no Discord'));
+        meta.append(el('strong', '', item.author || 'Jogador'), el('span', '', '✓ Feedback no Discord'));
         head.append(img, meta);
 
         const text = el('p', 'fb-text', item.content || '');
@@ -403,11 +402,35 @@
             card.append(el('small', 'fb-date', d.toLocaleDateString('pt-BR')));
           }
         }
-        grid.append(card);
+        track.append(card);
       });
+      initFeedbackCarousel(track);
     } catch {
       sec.classList.add('hidden');
     }
+  }
+
+  // Anda um card por vez, sozinho a cada 5s; pausa com mouse, toque ou foco
+  function initFeedbackCarousel(track) {
+    const move = (dir) => {
+      const step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+      const max = track.scrollWidth - track.clientWidth;
+      let left = track.scrollLeft + dir * step;
+      if (dir > 0 && track.scrollLeft >= max - 4) left = 0;
+      if (dir < 0 && track.scrollLeft <= 4) left = max;
+      track.scrollTo({ left, behavior: 'smooth' });
+    };
+    let pausedUntil = 0;
+    const pause = () => { pausedUntil = Date.now() + 10_000; };
+    $('fb-prev').addEventListener('click', () => { pause(); move(-1); });
+    $('fb-next').addEventListener('click', () => { pause(); move(1); });
+    track.addEventListener('touchstart', pause, { passive: true });
+    track.addEventListener('wheel', pause, { passive: true });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => {
+      if (document.hidden || Date.now() < pausedUntil || track.matches(':hover, :focus')) return;
+      move(1);
+    }, 5000);
   }
 
   // ---------------------------------------------------------------- render

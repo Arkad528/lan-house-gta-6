@@ -611,7 +611,7 @@
     });
   }
 
-  // Popup de prova social: avaliações reais do Discord (1º após 10s, depois a cada 90s)
+  // Popup de compras reais do teste de 5 min (1º após 20s, depois a cada 90s)
   function initFomoPopup() {
     const popup = document.getElementById('fomo-popup');
     const titleEl = document.getElementById('fomo-title');
@@ -619,24 +619,34 @@
     const closeBtn = document.getElementById('fomo-close');
     if (!popup || !titleEl || !descEl) return;
 
-    // Avaliações REAIS do canal de feedback do Discord (sem nomes inventados).
-    // Sem avaliações disponíveis, o popup simplesmente não aparece.
-    let entries = [];
-    const snippet = (txt) => {
-      const t = String(txt || '').replace(/\s+/g, ' ').trim();
-      return t.length > 70 ? `“${t.slice(0, 67).trimEnd()}…”` : `“${t}”`;
-    };
-    fetch('/api/discord-feedbacks', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data || !Array.isArray(data.items)) return;
-        entries = data.items
-          .filter((it) => it && it.author && it.content)
-          .map((it) => ({ title: `⭐ ${it.author} avaliou no Discord`, desc: snippet(it.content) }));
-      })
-      .catch(() => {});
+    // Só vendas REAIS (pagas no site ou registradas no /admin).
+    // Sem venda recente, mostra o convite do teste com frases reais dos prints.
+    const FALLBACK = [
+      'Gostei bastante, rodou sem delay nenhum praticamente',
+      'foi literalmente plug and play, bom d+',
+      'Mano, paguei sem convicção nenhuma de que era real'
+    ].map((q) => ({ title: '🎮 Teste GTA 6 por 5 minutos · R$ 1', desc: `Quem jogou: “${q}”` }));
 
-    const FIRST_DELAY_MS = 10_000;  // 1º popup: 10s após abrir o site
+    const timeAgo = (min) => {
+      if (min < 1) return 'agora mesmo';
+      if (min < 60) return `há ${min} min`;
+      if (min < 1440) return `há ${Math.floor(min / 60)} h`;
+      const d = Math.floor(min / 1440);
+      return `há ${d} ${d === 1 ? 'dia' : 'dias'}`;
+    };
+
+    const loadEntries = async () => {
+      try {
+        const r = await fetch('/api/trial-sales', { credentials: 'same-origin' });
+        const data = r.ok ? await r.json() : null;
+        if (data?.minutesAgo?.length) {
+          return data.minutesAgo.map((min) => ({ title: '🎮 Alguém comprou o teste de 5 minutos', desc: `Compra feita ${timeAgo(min)}` }));
+        }
+      } catch {}
+      return FALLBACK;
+    };
+
+    const FIRST_DELAY_MS = 20_000;  // 1º popup: 20s após abrir o site
     const REPEAT_DELAY_MS = 90_000; // próximos: a cada 1min30
 
     let idx = 0;
@@ -659,20 +669,18 @@
       }
     };
 
-    const showNext = () => {
+    const showNext = async () => {
       if (dismissed) return;
       if (document.hidden) {
-        // Aba em segundo plano: mostra 10s depois que o usuário voltar
+        // Aba em segundo plano: mostra 20s depois que o usuário voltar
         document.addEventListener('visibilitychange', () => {
           clearTimeout(nextTimer);
           nextTimer = setTimeout(showNext, FIRST_DELAY_MS);
         }, { once: true });
         return;
       }
-      if (!entries.length) {
-        nextTimer = setTimeout(showNext, REPEAT_DELAY_MS);
-        return;
-      }
+      const entries = await loadEntries();
+      if (dismissed) return;
       const item = entries[idx % entries.length];
       idx += 1;
       titleEl.textContent = item.title;
