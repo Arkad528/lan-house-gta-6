@@ -4135,11 +4135,24 @@ a {
 }
 
 .checkout-flex {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 0.88rem;
-  line-height: 1.4;
-  color: var(--text);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--pink);
+  color: #1c0d12;
+}
+
+.checkout-flex strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.checkout-flex p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: inherit;
 }
 
 .plans-guarantee-strip {

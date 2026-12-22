@@ -712,6 +712,8 @@
     $('r-crypto-row').classList.toggle('hidden', !isCrypto());
     $('r-crypto').textContent = '- ' + money(c.discount);
     $('r-time').textContent = duration(c.minutes);
+    $('checkout-flex').classList.toggle('hidden', state.pkg === 'trial_5m');
+    $('checkout-flex-time').textContent = duration(c.minutes);
     $('r-total').textContent = c.total === 0 ? 'Grátis' : money(c.total);
     const selCoin2 = state.cryptoOptions.find((x) => x.id === state.coin) || { label: state.coin.toUpperCase(), network: '' };
     $('r-usdt').classList.toggle('hidden', !isCrypto() || c.total === 0);
