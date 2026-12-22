@@ -55,7 +55,7 @@
     // 3. Hero Intro cinematográfico + pílula colorida de ancoragem (R$ 4.500 + R$ 500 = R$ 5.000 -> R$ 11,99/h)
     const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     heroTl
-      .from('.hero-video-wrap', { scale: 1.1, duration: 1.45 }, 0)
+      .from('.hero-art', { scale: 1.1, duration: 1.45 }, 0)
       .from('.vi-emblem', { scale: 0.85, y: 16, opacity: 0, duration: 0.5 }, 0)
       .from(
         ['.eyebrow-hero', '.hero-copy h1', '.hero-sub'],
@@ -153,7 +153,7 @@
 
     // 4. Parallax + ScrollTrigger em todas as seções
     if (ScrollTrigger) {
-      gsap.to('.hero-video-wrap', {
+      gsap.to('.hero-art', {
         yPercent: 14,
         scale: 1.08,
         ease: 'none',
@@ -385,91 +385,6 @@
       });
       modals.forEach((m) => mo.observe(m, { attributes: true, attributeFilter: ['class'] }));
     }
-  }
-
-  // Controle de visibilidade do vídeo de fundo + prevenção do erro 153 do YouTube
-  function initHeroVideoShield() {
-    const iframe = document.getElementById('hero-yt-video');
-    if (!iframe) return;
-
-    // Garante parâmetro origin dinâmico para evitar Erro 153 do YouTube em produção/localhost
-    try {
-      if (window.location.origin && window.location.origin.startsWith('http')) {
-        const u = new URL(iframe.src);
-        if (u.searchParams.get('origin') !== window.location.origin) {
-          u.searchParams.set('origin', window.location.origin);
-          iframe.src = u.toString();
-        }
-      }
-    } catch {}
-
-    let ytOrigin = 'https://www.youtube.com';
-    try {
-      ytOrigin = new URL(iframe.src).origin;
-    } catch {}
-
-    let showTimer = null;
-    let revealed = false;
-
-    const revealVideo = () => {
-      if (revealed) return;
-      revealed = true;
-      if (window.gsap) window.gsap.to(iframe, { opacity: 0.92, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
-      else iframe.style.opacity = '0.92';
-    };
-
-    const hideVideo = () => {
-      clearTimeout(showTimer);
-      showTimer = null;
-      revealed = false;
-      if (window.gsap) window.gsap.to(iframe, { opacity: 0, duration: 0.35, overwrite: 'auto' });
-      else iframe.style.opacity = '0';
-    };
-
-    const showVideoDelayed = () => {
-      if (showTimer || revealed) return;
-      showTimer = setTimeout(revealVideo, 1400);
-    };
-
-    // Fallback garantido: revela o vídeo após 1.8s mesmo se o navegador bloquear postMessage
-    setTimeout(revealVideo, 1800);
-
-    const subscribe = () => {
-      try {
-        iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), ytOrigin);
-        iframe.contentWindow.postMessage(
-          JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }),
-          ytOrigin
-        );
-      } catch {}
-    };
-
-    iframe.addEventListener('load', () => {
-      subscribe();
-      setTimeout(subscribe, 600);
-    });
-    setTimeout(subscribe, 500);
-
-    window.addEventListener('message', (e) => {
-      if (e.source !== iframe.contentWindow || e.origin !== ytOrigin || typeof e.data !== 'string') return;
-      let payload;
-      try {
-        payload = JSON.parse(e.data);
-      } catch {
-        return;
-      }
-      const state =
-        payload && payload.event === 'onStateChange'
-          ? payload.info
-          : payload && payload.event === 'infoDelivery' && payload.info && typeof payload.info.playerState === 'number'
-          ? payload.info.playerState
-          : null;
-      if (state === 1) {
-        showVideoDelayed();
-      } else if (state !== null && state !== 1) {
-        hideVideo();
-      }
-    });
   }
 
   // Mural de Provas Sociais: carrossel infinito contínuo (GSAP) + pausa suave no hover + Lightbox
@@ -711,13 +626,11 @@
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-      initHeroVideoShield();
       initProofGallery();
       initFomoPopup();
       initAnimations();
     });
   } else {
-    initHeroVideoShield();
     initProofGallery();
     initFomoPopup();
     initAnimations();

@@ -439,7 +439,7 @@ a {
 }
 
 /* =========================================================
-   HERO FULL-BLEED COM VÍDEO DO TRAILER DO GTA VI (CENTRALIZADO)
+   HERO FULL-BLEED COM ARTE DE FUNDO (CENTRALIZADO)
    ========================================================= */
 .hero {
   position: relative;
@@ -459,34 +459,11 @@ a {
   overflow: hidden;
 }
 
-.hero-sky {
+.hero-art {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 68% 54% at 50% 42%, rgba(248, 190, 148, 0.42) 0%, rgba(232, 142, 166, 0.28) 38%, rgba(72, 40, 102, 0.35) 72%, #0b0b0b 100%),
-    linear-gradient(180deg, #2a1940 0%, #5c336d 40%, #1b1128 82%, #0b0b0b 100%);
-}
-
-.hero-video-wrap {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+  background: #1a1030 url('/hero-art.svg') 50% 100% / cover no-repeat;
   will-change: transform;
-}
-
-.hero-video {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100vw, 177.78vh);
-  height: max(100vh, 56.25vw);
-  transform: translate(-50%, -50%) scale(1.24);
-  border: 0;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0;
-  filter: saturate(1.12) contrast(1.06);
 }
 
 .hero-vignette {
@@ -2523,6 +2500,11 @@ a {
   color: #ffffff;
 }
 
+.faq-item a {
+  color: var(--pink);
+  text-decoration: underline;
+}
+
 @media (max-width: 1020px) {
   .anchor-showcase {
     flex-direction: column;
@@ -2858,8 +2840,8 @@ a {
 /* Hero mais claro, maior e com gradiente animado no título */
 .hero-vignette {
   background:
-    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(18, 12, 32, 0.14) 0%, rgba(14, 13, 20, 0.58) 100%),
-    linear-gradient(180deg, rgba(14, 13, 20, 0.52) 0%, rgba(14, 13, 20, 0.16) 42%, rgba(14, 13, 20, 0.68) 82%, #0e0d14 100%);
+    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(26, 12, 40, 0.3) 0%, rgba(26, 12, 40, 0.12) 100%),
+    linear-gradient(180deg, rgba(14, 13, 20, 0.45) 0%, rgba(14, 13, 20, 0.08) 40%, rgba(14, 13, 20, 0.45) 84%, #0e0d14 100%);
 }
 
 .vi-emblem {
@@ -4600,6 +4582,10 @@ a {
   .hero {
     min-height: auto;
     padding: 92px 0 36px;
+  }
+  /* Enquadra o sol e a palmeira na tela estreita */
+  .hero-art {
+    background-position: 91% 100%;
   }
   .vi-emblem {
     width: 84px;

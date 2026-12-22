@@ -746,7 +746,8 @@
         : `${queued ? 'Garantir vaga na fila' : 'Gerar pagamento'} · ${money(c.total)}`
       : 'Entrar para continuar';
 
-    $('cta-title').textContent = c.total === 0 ? `${c.pkg.name} — Grátis` : `${c.pkg.name} por ${money(c.total)}`;
+    // O banner final vende horas: ignora o teste e mantém o último pacote mostrado
+    if (state.pkg !== 'trial_5m') $('cta-title').textContent = `${c.pkg.name} por ${money(c.total)}`;
 
     // Mensagem pré-definida personalizada para cada plano (WhatsApp e Telegram)
     const buildContactMessage = () => {
@@ -756,15 +757,15 @@
         case 'trial_5m':
           return `Olá! Quero jogar GTA 6 por ${money(c.pkgPix)} (Teste de 5 minutos direto no console — playgta6)${bumpNote}. Como faço para pagar e começar?`;
         case 'hour_1h':
-          return `Olá! Quero assinar a Sessão de 1 Hora (60 min) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero comprar a Sessão de 1 Hora (60 min) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'combo_2h':
-          return `Olá! Quero assinar o Combo 2h15 (2h + 15 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero comprar o Combo 2h15 (2h + 15 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'pass_4h':
-          return `Olá! Quero assinar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero comprar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         case 'pass_8h':
-          return `Olá! Quero assinar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
+          return `Olá! Quero comprar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
         default:
-          return `Olá! Quero assinar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI direto no console (playgta6) por ${totalStr}.`;
+          return `Olá! Quero comprar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI direto no console (playgta6) por ${totalStr}.`;
       }
     };
 
@@ -1138,7 +1139,7 @@
     $('btn-logout').addEventListener('click', logout);
 
     $$('[data-login]').forEach((b) => b.addEventListener('click', () => startLogin(b.dataset.login)));
-    $$('[data-open-checkout]').forEach((b) => b.addEventListener('click', () => openCheckout()));
+    $$('[data-open-checkout]').forEach((b) => b.addEventListener('click', () => openCheckout(state.pkg === 'trial_5m' ? 'combo_2h' : state.pkg)));
     $$('[data-select-pkg]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.selectPkg)));
     $$('[data-pick]').forEach((b) =>
       b.addEventListener('click', () => {
