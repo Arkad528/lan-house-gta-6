@@ -119,7 +119,12 @@
   }
 
   async function api(url, options) {
-    const res = await fetch(url, { credentials: 'same-origin', ...options });
+    let res;
+    try {
+      res = await fetch(url, { credentials: 'same-origin', ...options });
+    } catch {
+      return { ok: false, status: 0, data: {} }; // sem conexão: não trava o resto da página
+    }
     let data = {};
     try {
       data = await res.json();

@@ -356,8 +356,12 @@ function setCookie(req, res, name, value, maxAgeSec) {
   res.setHeader('Set-Cookie', list);
 }
 
+const LOOPBACK_IPS = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
 function getIp(req) {
-  if (ENV.TRUST_PROXY) {
+  // Conexão vinda da própria máquina = túnel/proxy local (ex.: cloudflared). Sem isto,
+  // todos os visitantes dividiriam o mesmo IP e o mesmo limite de requisições.
+  if (ENV.TRUST_PROXY || LOOPBACK_IPS.has(req.socket?.remoteAddress)) {
     // Atrás do Cloudflare, o CF sobrescreve cf-connecting-ip: o cliente não consegue forjar.
     // (Defina TRUST_CF_HEADER=false se o domínio NÃO passa pelo proxy do Cloudflare.)
     const cfIp = req.headers['cf-connecting-ip'];
@@ -906,6 +910,8 @@ async function getDiscordFeedbacks() {
   if (discordFeedbackCache.fetchedAt && now - discordFeedbackCache.fetchedAt < DISCORD_FEEDBACK_TTL_MS) {
     return { configured: true, items: discordFeedbackCache.items };
   }
+  // Reserva 1 min antes de tentar de novo: evita uma chamada por visita quando o Discord falha
+  discordFeedbackCache.fetchedAt = now - DISCORD_FEEDBACK_TTL_MS + 60_000;
   try {
     const r = await fetch(`https://discord.com/api/v10/channels/${ENV.DISCORD_CHANNEL_ID}/messages?limit=100`, {
       headers: { Authorization: `Bot ${ENV.DISCORD_BOT_TOKEN}` },
@@ -922,7 +928,7 @@ async function getDiscordFeedbacks() {
     for (const m of msgs) {
       // Só mensagens normais de clientes: sem bots, respostas (type 19) ou admins
       if (!m || !m.author || m.author.bot || m.type !== 0) continue;
-      if (ENV.ADMIN_DISCORD_IDS.has(m.author.id)) continue;
+      if (isAdminUser({ provider: 'discord', uid: `discord:${m.author.id}` })) continue;
       if (Array.isArray(m.reactions) && m.reactions.some((rx) => rx?.emoji?.name === DISCORD_HIDE_EMOJI)) continue;
       const text = cleanDiscordText(m.content);
       if (!text) continue;
@@ -985,7 +991,7 @@ function enqueueOrActivate(order) {
   order.paidAt = new Date().toISOString();
   trackPaid(order);
   if (order.packageId === 'trial_5m' && order.finalPriceBRL > 0 && !order.rehydrated && !isDemoMode()) logTrialSale();
-  if (!ps5Config.activePlayer && ps5Config.consoleStatus !== 'maintenance') {
+  if (!ps5Config.activePlayer && ps5Config.consoleStatus === 'online') {
     startSession(order);
   } else {
     order.status = 'queued';
@@ -1009,11 +1015,13 @@ function finishActive() {
     console.warn('[playgta6] Sessão encerrada: troque o PIN do Remote Play / link do Parsec antes do próximo jogador.');
   }
   ps5Config.activePlayer = null;
+  if (ps5Config.consoleStatus === 'busy') ps5Config.consoleStatus = 'online';
   advanceQueue();
 }
 
 function advanceQueue() {
-  if (ps5Config.activePlayer || ps5Config.consoleStatus === 'maintenance' || ps5Config.emergencyOffline) return;
+  // 'busy' sem jogador ativo = operador marcou Ocupado no /admin (venda pelo WhatsApp/Discord)
+  if (ps5Config.activePlayer || ps5Config.consoleStatus !== 'online' || ps5Config.emergencyOffline) return;
   while (ps5Config.queue.length > 0) {
     const next = ps5Config.queue.shift();
     const order = next && orders.get(next.orderId);
@@ -1022,7 +1030,6 @@ function advanceQueue() {
       return;
     }
   }
-  if (ps5Config.consoleStatus === 'busy') ps5Config.consoleStatus = 'online';
 }
 
 function queueSummary(publicView) {
@@ -1430,7 +1437,12 @@ async function handler(req, res) {
   if (!globalLimiter(ip)) return sendJson(res, 429, { error: 'Muitas requisições. Aguarde 1 minuto.' });
 
   const rawUrl = String(req.url || '/');
-  const url = new URL(rawUrl.startsWith('//') ? '/' + rawUrl.replace(/^\/+/, '') : rawUrl, 'http://local');
+  let url;
+  try {
+    url = new URL(rawUrl.startsWith('//') ? '/' + rawUrl.replace(/^\/+/, '') : rawUrl, 'http://local');
+  } catch {
+    return sendJson(res, 400, { error: 'URL inválida.' });
+  }
   const p = url.pathname;
   const user = getSessionUser(req);
 
@@ -1850,16 +1862,15 @@ async function handler(req, res) {
 
         const prices = body.prices || {};
         for (const id of Object.keys(packagesConfig.packages)) {
-          const v = Number(prices[id]);
+          const v = prices[id]; // campo vazio chega como null e é ignorado
           const minAllowed = id === 'trial_5m' ? 0 : 0.01;
           if (Number.isFinite(v) && v >= minAllowed && v < 10000) packagesConfig.packages[id].priceBRL = Math.round(v * 100) / 100;
         }
-        const bump = Number(prices.bumpPriceBRL);
+        const bump = prices.bumpPriceBRL;
         if (Number.isFinite(bump) && bump >= 0 && bump < 10000) packagesConfig.bumpPriceBRL = Math.round(bump * 100) / 100;
 
         if (!ps5Config.emergencyOffline) {
           if (ps5Config.consoleStatus === 'online' && ps5Config.activePlayer) ps5Config.consoleStatus = 'busy';
-          if (ps5Config.consoleStatus === 'busy' && !ps5Config.activePlayer) ps5Config.consoleStatus = 'online';
           advanceQueue();
         }
         await persistStateToKv();

@@ -6,6 +6,7 @@
   let isAuthed = false;
   let formInitialized = false;
   let toastTimer = null;
+  let loadedStatus = null; // status do console quando o formulário foi preenchido
 
   const AUTH_ERRORS = {
     discord_not_configured: 'Configure DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env do servidor para logar com Discord.',
@@ -99,7 +100,8 @@
     $('cfg-stream-mode').value = c.streamMode || 'youtube';
     $('cfg-stream-url').value = c.streamSourceUrl || '';
 
-    $('cfg-status').value = c.consoleStatus || 'online';
+    loadedStatus = c.consoleStatus || 'online';
+    $('cfg-status').value = loadedStatus;
     $('cfg-ip').value = c.ps5LocalIp || '';
     $('cfg-pin').value = c.remotePlayPin || '';
     const pinWarn = $('cfg-pin-warn');
@@ -111,6 +113,7 @@
     $('p-1h').value = p.packages.hour_1h.priceBRL;
     $('p-2h').value = p.packages.combo_2h.priceBRL;
     $('p-4h').value = p.packages.pass_4h.priceBRL;
+    $('p-8h').value = p.packages.pass_8h.priceBRL;
     $('p-bump').value = p.bumpPriceBRL;
 
     $('cfg-mp-public').value = data.mpPublicKey || '';
@@ -210,7 +213,8 @@
         streamTitle: $('cfg-stream-title').value.trim(),
         streamMode: $('cfg-stream-mode').value,
         streamSourceUrl: $('cfg-stream-url').value.trim(),
-        consoleStatus: $('cfg-status').value,
+        // Só envia se foi alterado: o valor na tela pode estar velho
+        consoleStatus: $('cfg-status').value === loadedStatus ? undefined : $('cfg-status').value,
         ps5LocalIp: $('cfg-ip').value.trim(),
         remotePlayPin: $('cfg-pin').value.trim(),
         connectionMode: $('cfg-mode').value,
@@ -229,6 +233,7 @@
         hour_1h: parseFloat($('p-1h').value),
         combo_2h: parseFloat($('p-2h').value),
         pass_4h: parseFloat($('p-4h').value),
+        pass_8h: parseFloat($('p-8h').value),
         bumpPriceBRL: parseFloat($('p-bump').value)
       }
     };
