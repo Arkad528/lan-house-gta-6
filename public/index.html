@@ -733,19 +733,44 @@
       </div>
 
       <div class="block">
-        <span class="field-label">Plano selecionado</span>
+        <span class="field-label picker-label">Quanto tempo você quer jogar?</span>
         <div class="plan-picker" id="plan-picker">
-          <button type="button" class="plan-chip" data-pick="trial_5m"><span class="chip-time">5 min</span><span class="chip-price" data-price="trial_5m">R$ 1</span></button>
-          <button type="button" class="plan-chip" data-pick="hour_1h"><span class="chip-time">1 hora</span><span class="chip-price" data-price="hour_1h">R$ 16,65</span></button>
-          <button type="button" class="plan-chip" data-pick="combo_2h"><span class="chip-tag">Popular</span><span class="chip-time">2h15</span><span class="chip-price" data-price="combo_2h">R$ 32,85</span></button>
-          <button type="button" class="plan-chip" data-pick="pass_4h"><span class="chip-time">4h45</span><span class="chip-price" data-price="pass_4h">R$ 63,65</span></button>
-          <button type="button" class="plan-chip" data-pick="pass_8h"><span class="chip-tag chip-tag-best">Melhor</span><span class="chip-time">10h + Save</span><span class="chip-price" data-price="pass_8h">R$ 119,90</span></button>
+          <button type="button" class="plan-chip" data-pick="trial_5m">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-info"><span class="chip-time">5 minutos</span><span class="chip-desc">Só para testar</span></span>
+            <span class="chip-cost"><span class="chip-price" data-price="trial_5m">R$ 1</span></span>
+          </button>
+          <button type="button" class="plan-chip" data-pick="hour_1h">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-info"><span class="chip-time">1 hora</span><span class="chip-desc">60 minutos de jogo</span></span>
+            <span class="chip-cost"><span class="chip-price" data-price="hour_1h">R$ 16,65</span><span class="chip-rate" data-rate="hour_1h"></span></span>
+          </button>
+          <button type="button" class="plan-chip" data-pick="combo_2h">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-info"><span class="chip-time">2h15<span class="chip-tag">Popular</span></span><span class="chip-desc">2h + 15 min grátis</span></span>
+            <span class="chip-cost"><span class="chip-price" data-price="combo_2h">R$ 32,85</span><span class="chip-rate" data-rate="combo_2h"></span></span>
+          </button>
+          <button type="button" class="plan-chip" data-pick="pass_4h">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-info"><span class="chip-time">4h45</span><span class="chip-desc">4h + 45 min grátis</span></span>
+            <span class="chip-cost"><span class="chip-price" data-price="pass_4h">R$ 63,65</span><span class="chip-rate" data-rate="pass_4h"></span></span>
+          </button>
+          <button type="button" class="plan-chip" data-pick="pass_8h">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-info"><span class="chip-time">10h<span class="chip-tag chip-tag-best">Melhor preço</span></span><span class="chip-desc">8h + 2h grátis + save</span></span>
+            <span class="chip-cost"><span class="chip-price" data-price="pass_8h">R$ 119,90</span><span class="chip-rate" data-rate="pass_8h"></span></span>
+          </button>
         </div>
       </div>
 
       <div class="checkout-flex" id="checkout-flex" role="note">
         <strong>Não precisa usar tudo de uma vez</strong>
         <p>Compre <b id="checkout-flex-time">2h 15min</b> agora e jogue aos poucos, no dia que quiser. O que sobrar continua seu.</p>
+      </div>
+
+      <div class="checkout-flex hidden" id="checkout-trial-note" role="note">
+        <strong>5 minutos é só o teste</strong>
+        <p>Para jogar mais, escolha acima: de 1 a 10 horas.</p>
       </div>
 
       <!-- Mantidos ocultos para compatibilidade com app.js -->

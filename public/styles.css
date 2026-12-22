@@ -1228,7 +1228,6 @@ a {
 
 .plan-picker {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
 }
 
@@ -1920,9 +1919,6 @@ a {
   }
   .plans {
     grid-template-columns: 1fr;
-  }
-  .plan-picker {
-    grid-template-columns: repeat(3, 1fr);
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -4291,52 +4287,102 @@ a {
   gap: 8px;
 }
 
-#checkout-modal .plan-chip {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 62px;
-  padding: 14px 4px 10px;
-  border-radius: var(--radius-md);
-  transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease), box-shadow 0.15s;
+#checkout-modal .picker-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
-#checkout-modal .plan-chip:hover {
-  transform: translateY(-2px);
+#checkout-modal .plan-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 14px;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+#checkout-modal .chip-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text-3);
+  border-radius: 50%;
+}
+
+#checkout-modal .plan-chip.is-active .chip-dot {
+  border: 5px solid var(--pink);
+}
+
+#checkout-modal .chip-info,
+#checkout-modal .chip-cost {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#checkout-modal .chip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#checkout-modal .chip-cost {
+  align-items: flex-end;
+  white-space: nowrap;
 }
 
 #checkout-modal .chip-time {
-  font-size: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text);
   line-height: 1.15;
-  text-align: center;
+}
+
+#checkout-modal .chip-desc,
+#checkout-modal .chip-rate {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 #checkout-modal .chip-price {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-3);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 #checkout-modal .chip-tag {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.56rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
   border-radius: 999px;
   background: var(--peach);
   color: #1a1206;
   white-space: nowrap;
+}
+
+/* WhatsApp sempre visível no rodapé do menu, mesmo sem rolar */
+#checkout-modal .block:has(.contact-stack),
+#checkout-modal .contact-stack {
+  display: contents;
+}
+
+#checkout-modal #btn-contact-whatsapp {
+  position: sticky;
+  bottom: -8px; /* desconta o padding do card */
+  z-index: 2;
+  flex-shrink: 0;
+  box-shadow: 0 6px 0 8px var(--surface);
 }
 
 #checkout-modal .chip-tag-best {
@@ -4408,10 +4454,6 @@ a {
   #checkout-modal .modal-card {
     padding: 18px;
   }
-  #checkout-modal .plan-picker {
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: 14px;
-  }
   #checkout-modal .promo-timer-info small {
     display: none;
   }
@@ -4419,7 +4461,6 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   #checkout-modal .modal-card { animation: none; }
-  #checkout-modal .plan-chip:hover,
   #checkout-modal .contact-stack .btn:hover { transform: none; }
 }
 
