@@ -4101,6 +4101,78 @@ a {
   opacity: 0.45;
 }
 
+.flex-hours {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 20px 36px;
+  margin: 0 0 20px;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: var(--pink);
+  color: #1c0d12;
+}
+
+.flex-hours h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  line-height: 1.15;
+  color: inherit;
+}
+
+.flex-hours p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: inherit;
+}
+
+.flex-hours-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.flex-hours ol {
+  display: grid;
+  grid-template-columns: 2fr 3fr 5fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flex-hours li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1c0d12;
+  color: #ffffff;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.flex-hours li b {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--pink);
+}
+
+@media (max-width: 760px) {
+  .flex-hours {
+    grid-template-columns: 1fr;
+    padding: 20px 18px;
+  }
+}
+
+.checkout-flex {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
 .plans-guarantee-strip {
   display: flex;
   flex-wrap: wrap;
