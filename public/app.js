@@ -535,7 +535,7 @@
       if (headline) headline.textContent = 'Ninguém na frente. Pagou, jogou.';
       if (sub) sub.textContent = 'Seu tempo só começa a contar quando o controle for liberado para você.';
       if (waitEl) waitEl.textContent = 'Imediato';
-      if (note) note.textContent = 'Escolha por onde prefere chamar para liberar seu acesso ao console.';
+      if (note) note.textContent = 'Escolha o tempo e chame no WhatsApp para liberar seu acesso.';
       if (list) list.classList.add('hidden');
       return;
     }
@@ -749,7 +749,7 @@
     // O banner final vende horas: ignora o teste e mantém o último pacote mostrado
     if (state.pkg !== 'trial_5m') $('cta-title').textContent = `${c.pkg.name} por ${money(c.total)}`;
 
-    // Mensagem pré-definida personalizada para cada plano (WhatsApp e Telegram)
+    // Mensagem pré-definida personalizada para cada plano (WhatsApp)
     const buildContactMessage = () => {
       const totalStr = money(c.total);
       const bumpNote = state.bump ? ` + adicional de 30 min extras (total ${duration(c.minutes)} por ${totalStr})` : '';
@@ -778,13 +778,10 @@
       waBtn.href = `https://wa.me/${waNum}?text=${encMsg}`;
     }
 
-    const dcBtn = $('btn-contact-discord');
-    if (dcBtn) {
-      const rawDc = String(state.contacts.discordUrl || 'https://discord.gg/77vjDeMbT').trim();
-      dcBtn.href = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(rawDc)
-        ? rawDc
-        : 'https://discord.gg/77vjDeMbT';
-      dcBtn.dataset.orderMsg = msgText;
+    // Discord: só comunidade e feedbacks, nunca compra
+    const rawDc = String(state.contacts.discordUrl || '').trim();
+    if (/^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(rawDc)) {
+      $$('[data-community]').forEach((a) => (a.href = rawDc));
     }
   }
 
@@ -1214,19 +1211,6 @@
           try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
         }
         toast('Abrindo o WhatsApp… sua mensagem já está pronta, é só apertar enviar ✓', 'success');
-      });
-    }
-    const dcContactBtn = $('btn-contact-discord');
-    if (dcContactBtn) {
-      dcContactBtn.addEventListener('click', () => {
-        if (state.pkg === 'trial_5m') {
-          try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
-        }
-        const txt = dcContactBtn.dataset.orderMsg;
-        if (txt && navigator.clipboard) {
-          navigator.clipboard.writeText(txt).catch(() => {});
-          toast('Resumo do plano copiado! Cole no Discord ao abrir.', 'success');
-        }
       });
     }
     $('btn-copy').addEventListener('click', copyCode);
