@@ -144,7 +144,7 @@
     if (!box || !clockEl) return;
     stopPromoTimer();
 
-    // Mostra a disponibilidade REAL do console (status e fila vindos do servidor)
+    // Status e fila do /admin deste site. Ele não vê os PS5, então nunca afirma que há console livre.
     const titleEl = $('avail-title');
     const subEl = $('avail-sub');
     const render = () => {
@@ -164,9 +164,9 @@
         subEl.textContent = 'Garanta seu lugar na fila chamando agora';
         clockEl.textContent = wait > 0 ? `~${wait} min` : 'Em breve';
       } else {
-        titleEl.textContent = 'Console livre agora';
-        subEl.textContent = 'Chame agora e jogue em poucos minutos';
-        clockEl.textContent = 'Livre';
+        titleEl.textContent = 'Veja o próximo horário livre';
+        subEl.textContent = 'Chame no WhatsApp e confirmamos com você';
+        clockEl.textContent = 'WhatsApp';
       }
     };
 
@@ -1251,6 +1251,16 @@
     });
   }
 
+  // Números de uso acima dos planos; sem resposta, ficam os do HTML.
+  async function loadPlayStats() {
+    const { ok, data } = await api('/api/public-stats');
+    if (!ok || !data.stats) return;
+    $$('[data-play-stat]').forEach((node) => {
+      const n = data.stats[node.dataset.playStat];
+      if (Number.isSafeInteger(n)) node.textContent = `+${n.toLocaleString('pt-BR')}`;
+    });
+  }
+
   function setupReveal() {
     const items = $$('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -1320,7 +1330,7 @@
     renderCryptoCoins();
     setupReveal();
     renderAll();
-    await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks()]);
+    await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks(), loadPlayStats()]);
     handleReturnFromLogin();
     showTrialUpsell();
 

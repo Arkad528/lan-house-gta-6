@@ -77,6 +77,7 @@ const ENV = {
   UMAMI_WEBSITE_ID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(process.env.UMAMI_WEBSITE_ID || '').trim())
     ? String(process.env.UMAMI_WEBSITE_ID).trim().toLowerCase()
     : '',
+  PUBLIC_STATS_FILE: (process.env.PUBLIC_STATS_FILE || '').trim(),
   CONTACT_DISCORD_URL: /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9_-]{2,64}$/.test(String(process.env.CONTACT_DISCORD_URL || '').trim())
     ? String(process.env.CONTACT_DISCORD_URL).trim()
     : 'https://discord.gg/77vjDeMbT',
@@ -948,6 +949,31 @@ async function getDiscordFeedbacks() {
   }
 }
 
+// Totais de uso (horas, sessões, pessoas) gravados num arquivo pelo coletor do
+// remote-gta (infra/landing): o site não tem acesso ao banco. Sem arquivo, com
+// arquivo inválido ou parado há mais de 2 dias, a página mantém os números do HTML.
+const PUBLIC_STATS_TTL_MS = 5 * 60_000;
+const PUBLIC_STATS_MAX_AGE_MS = 48 * 60 * 60_000;
+let publicStatsCache = { readAt: 0, stats: null };
+
+async function getPublicStats() {
+  if (!ENV.PUBLIC_STATS_FILE) return null;
+  const now = Date.now();
+  if (now - publicStatsCache.readAt < PUBLIC_STATS_TTL_MS) return publicStatsCache.stats;
+  let stats = null;
+  try {
+    const d = JSON.parse(await fs.promises.readFile(ENV.PUBLIC_STATS_FILE, 'utf8'));
+    const valid = [d.hours, d.sessions, d.people].every((n) => Number.isSafeInteger(n) && n > 0);
+    if (valid && now - d.at * 1000 < PUBLIC_STATS_MAX_AGE_MS) {
+      stats = { hours: d.hours, sessions: d.sessions, people: d.people };
+    }
+  } catch (err) {
+    console.error('[playgta6] Falha ao ler os números de uso:', err.message);
+  }
+  publicStatsCache = { readAt: now, stats };
+  return stats;
+}
+
 function sortKeysRecursive(val) {
   if (Array.isArray(val)) return val.map(sortKeysRecursive);
   if (val && typeof val === 'object') {
@@ -1480,6 +1506,10 @@ async function handler(req, res) {
     if (req.method === 'GET' && p === '/api/discord-feedbacks') {
       const data = await getDiscordFeedbacks();
       return sendJson(res, 200, { ok: true, ...data });
+    }
+
+    if (req.method === 'GET' && p === '/api/public-stats') {
+      return sendJson(res, 200, { ok: true, stats: await getPublicStats() });
     }
 
     if (req.method === 'GET' && p === '/api/trial-sales') {

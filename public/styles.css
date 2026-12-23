@@ -4589,6 +4589,48 @@ a {
 }
 .trial-upsell-close:hover { color: var(--text); }
 
+/* Números de uso, logo acima dos planos */
+.play-stats {
+  margin-bottom: 20px;
+  padding: 16px 20px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.play-stats ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play-stats li + li {
+  border-left: 1px solid var(--border);
+}
+
+.play-stats strong {
+  display: block;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--pink);
+}
+
+.play-stats span {
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.play-stats small {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
 /* Hero no celular: CTA principal visível já na primeira tela */
 @media (max-width: 640px) {
   .hero {
