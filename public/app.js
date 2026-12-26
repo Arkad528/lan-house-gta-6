@@ -770,12 +770,11 @@
     };
 
     const msgText = buildContactMessage();
-    const encMsg = encodeURIComponent(msgText);
 
     const waBtn = $('btn-contact-whatsapp');
     if (waBtn) {
       const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
-      waBtn.href = `https://wa.me/${waNum}?text=${encMsg}`;
+      waBtn.href = waLink(waNum, msgText);
     }
 
     // Discord: só comunidade e feedbacks, nunca compra
@@ -1093,6 +1092,46 @@
     } catch {}
   }
 
+  // Código curto desta visita. Vai no fim da mensagem do WhatsApp e no evento do
+  // clique: é ele que liga a conversa (e a venda) ao anúncio de onde veio.
+  // O formato é lido por whatsapp/internal/inbox/leads.go, no remote-gta.
+  const REF = (() => {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem I, O, 0 e 1
+    try {
+      return Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => abc[n % abc.length]).join('');
+    } catch {
+      return '';
+    }
+  })();
+
+  function waLink(number, text) {
+    return `https://wa.me/${number}?text=${encodeURIComponent(REF ? `${text} (cód. ${REF})` : text)}`;
+  }
+
+  // Botões de WhatsApp sem pacote escolhido (flutuante, rodapé, CTA).
+  function tagWhatsAppLinks() {
+    $$('a[href^="https://wa.me/"]').forEach((a) => {
+      if (a.id === 'btn-contact-whatsapp' || a.href.includes('?')) return;
+      a.href = waLink(a.pathname.replace(/\D/g, ''), 'Olá! Vim pelo site e quero jogar GTA 6.');
+    });
+  }
+
+  // Quais seções a pessoa chegou a ver, uma vez cada.
+  function bindSectionViews() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          track('section_view', { section: e.target.id });
+        });
+      },
+      { rootMargin: '-35% 0px -35% 0px' }
+    );
+    $$('section[id]').forEach((s) => io.observe(s));
+  }
+
   function placeOf(el) {
     const box = el.closest('.float-btn, .modal[id], section, header, footer');
     if (!box) return 'other';
@@ -1123,7 +1162,14 @@
           : '';
         if (!channel) return;
         const data = { channel, where };
-        if (where === 'checkout') data.package = state.pkg;
+        if (channel === 'whatsapp' && REF) data.ref = REF;
+        if (where === 'checkout') {
+          data.package = state.pkg;
+          data.bump = state.bump ? 'sim' : 'nao';
+        } else if (el.closest('.trial-upsell')) {
+          data.where = 'upsell';
+          data.package = 'combo_2h';
+        }
         track('contact', data);
       },
       true
@@ -1169,6 +1215,7 @@
     );
     $('chk-bump').addEventListener('change', (e) => {
       state.bump = e.target.checked;
+      track('bump_toggle', { on: state.bump ? 'sim' : 'nao', package: state.pkg });
       renderCheckout();
     });
 
@@ -1308,7 +1355,7 @@
     const txt = el('div', 'trial-upsell-text');
     txt.append(el('strong', '', 'Curtiu o teste? Seu R$ 1 vira desconto 🎮'), el('small', '', `Combo 2h15 por ${price} — é só chamar.`));
     const cta = el('a', 'btn btn-whatsapp btn-sm', 'Quero o Combo');
-    cta.href = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    cta.href = waLink(waNum, msg);
     cta.target = '_blank';
     cta.rel = 'noopener noreferrer';
     cta.addEventListener('click', () => track('trial_upsell_click', {}));
@@ -1327,6 +1374,8 @@
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     bindAnalytics();
+    tagWhatsAppLinks();
+    bindSectionViews();
     renderCryptoCoins();
     setupReveal();
     renderAll();
