@@ -1443,8 +1443,9 @@ async function oauthCallback(req, res, provider, query) {
 // HTTP
 // ---------------------------------------------------------------------------
 function securityHeaders(req, res) {
+  const pathOnly = String(req.url).split('?')[0];
   // Só as páginas públicas, e só para o mapa de calor; o resto não é embutido por ninguém.
-  const framed = ENV.METRICS_ORIGIN && ['/', '/index.html', '/privacidade.html'].includes(String(req.url).split('?')[0]);
+  const framed = ENV.METRICS_ORIGIN && ['/', '/index.html', '/privacidade.html'].includes(pathOnly);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (!framed) res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -1454,6 +1455,9 @@ function securityHeaders(req, res) {
     [
       "default-src 'self'",
       "style-src 'self' https://fonts.googleapis.com",
+      // O gravador de visitas (rrweb) compara estilos com setAttribute('style'),
+      // que a CSP recusaria a cada quadro. Só atributos: <style> e scripts seguem fechados.
+      ...(umamiEnabled() && (pathOnly === '/' || pathOnly === '/index.html') ? ["style-src-attr 'unsafe-inline'"] : []),
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.discordapp.com https://*.googleusercontent.com",
       // Cloudflare Web Analytics: beacon injetado pelo Cloudflare na borda.
