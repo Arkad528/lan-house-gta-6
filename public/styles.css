@@ -4669,3 +4669,25 @@ a {
     order: 5;
   }
 }
+
+/* Página de privacidade */
+.legal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.legal h1,
+.legal h2 {
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.legal h1 { margin: 28px 0 12px; font-size: 2rem; }
+.legal h2 { margin: 36px 0 8px; font-size: 1.2rem; }
+.legal ul { margin: 12px 0; padding-left: 22px; list-style: disc; }
+.legal li { margin: 6px 0; }
+.legal p + p { margin-top: 12px; }
+.legal a { color: var(--pink); text-decoration: underline; }

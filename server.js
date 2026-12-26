@@ -74,6 +74,10 @@ const ENV = {
   UMAMI_URL: /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.UMAMI_URL || '').replace(/\/+$/, ''))
     ? String(process.env.UMAMI_URL).replace(/\/+$/, '')
     : '',
+  // Quem pode mostrar o site embutido: o mapa de calor do Umami (infra/umami).
+  METRICS_ORIGIN: /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.METRICS_ORIGIN || '').trim())
+    ? String(process.env.METRICS_ORIGIN).trim().toLowerCase()
+    : '',
   UMAMI_WEBSITE_ID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(process.env.UMAMI_WEBSITE_ID || '').trim())
     ? String(process.env.UMAMI_WEBSITE_ID).trim().toLowerCase()
     : '',
@@ -386,7 +390,7 @@ function redirect(res, location) {
   res.end();
 }
 
-function readJson(req) {
+function readJson(req, maxBytes = 32 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let totalBytes = 0;
@@ -394,7 +398,7 @@ function readJson(req) {
     req.on('data', (chunk) => {
       if (aborted) return;
       totalBytes += chunk.length;
-      if (totalBytes > 32 * 1024) {
+      if (totalBytes > maxBytes) {
         aborted = true;
         reject(new Error('Payload muito grande'));
         req.destroy();
@@ -460,7 +464,16 @@ const webhookLimiter = makeLimiter(60_000, 30);
 const umamiEnabled = () => !!(ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID);
 const UMAMI_FORWARD_HEADERS = ['user-agent', 'accept-language', 'cf-connecting-ip', 'cf-ipcountry', 'cf-region-code', 'cf-ipcity'];
 const UMAMI_SERVER_EVENTS = new Set(['login', 'checkout', 'trial', 'purchase']);
-let umamiScript = { body: null, at: 0 };
+const umamiScripts = new Map(); // nome do arquivo -> { body, at }
+
+// Gravação de visitas e mapa de calor. A rota é pública e grava em disco, então
+// tem limites próprios (fora do limite geral, que é o da navegação do cliente):
+// requisições e bytes por IP, e um teto diário para o site todo.
+const RECORD_MAX_BODY = 1_000_000; // o mesmo limite do Umami
+const RECORD_IP_HOUR_BYTES = 60 * 1024 * 1024;
+const RECORD_DAY_BYTES = Number(process.env.UMAMI_RECORD_DAY_MB || 4096) * 1024 * 1024;
+const recordLimiter = makeLimiter(60_000, 600);
+const recordBytes = { day: '', total: 0, warned: false, hour: 0, ips: new Map() };
 
 // Contexto do visitante (mesmo IP e navegador = mesma sessão no Umami).
 function trackContext(req) {
@@ -509,27 +522,108 @@ function trackPaid(order) {
   });
 }
 
-async function serveUmamiScript(res) {
+async function serveUmamiScript(res, file) {
   const headers = { 'Content-Type': 'application/javascript; charset=utf-8' };
   if (!umamiEnabled()) {
     res.writeHead(200, { ...headers, 'Cache-Control': 'no-store' });
     return res.end('');
   }
-  if (!umamiScript.body || Date.now() - umamiScript.at > 60 * 60_000) {
+  let script = umamiScripts.get(file);
+  if (!script || Date.now() - script.at > 60 * 60_000) {
     try {
-      const r = await fetch(`${ENV.UMAMI_URL}/script.js`, { signal: AbortSignal.timeout(3000) });
+      const r = await fetch(`${ENV.UMAMI_URL}/${file}`, { signal: AbortSignal.timeout(3000) });
       if (!r.ok) throw new Error(`script ${r.status}`);
-      umamiScript = { body: Buffer.from(await r.arrayBuffer()), at: Date.now() };
+      script = { body: Buffer.from(await r.arrayBuffer()), at: Date.now() };
+      umamiScripts.set(file, script);
     } catch (err) {
       console.error('[playgta6] Umami script:', err.message);
-      if (!umamiScript.body) {
+      if (!script) {
         res.writeHead(200, { ...headers, 'Cache-Control': 'no-store' });
         return res.end('');
       }
     }
   }
   res.writeHead(200, { ...headers, 'Cache-Control': 'public, max-age=3600' });
-  res.end(umamiScript.body);
+  res.end(script.body);
+}
+
+// Configuração da gravação (ligada e ajustada no Umami, infra/umami/setup.sh).
+// Quem pede ao navegador para não ser rastreado não é gravado.
+async function relayRecorderConfig(req, res) {
+  const off = () => sendJson(res, 200, { enabled: false });
+  if (!umamiEnabled() || req.headers.dnt === '1' || req.headers['sec-gpc'] === '1') return off();
+  try {
+    const r = await fetch(`${ENV.UMAMI_URL}/api/websites/${ENV.UMAMI_WEBSITE_ID}/recorder`, { signal: AbortSignal.timeout(3000) });
+    return r.ok ? sendJson(res, 200, await r.json()) : off();
+  } catch (err) {
+    console.error('[playgta6] Umami recorder:', err.message);
+    return off();
+  }
+}
+
+// Conta os bytes contra os tetos; false quando algum deles acabou.
+function recordAllowed(ip, bytes) {
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  if (recordBytes.day !== day) Object.assign(recordBytes, { day, total: 0, warned: false });
+  const hour = Math.floor(now / 3_600_000);
+  if (recordBytes.hour !== hour) {
+    recordBytes.hour = hour;
+    recordBytes.ips.clear();
+  }
+  const mine = (recordBytes.ips.get(ip) || 0) + bytes;
+  if (mine > RECORD_IP_HOUR_BYTES) return false;
+  if (recordBytes.total + bytes > RECORD_DAY_BYTES) {
+    if (!recordBytes.warned) console.error('[playgta6] Umami record: teto diário de gravação atingido');
+    recordBytes.warned = true;
+    return false;
+  }
+  recordBytes.ips.set(ip, mine);
+  recordBytes.total += bytes;
+  return true;
+}
+
+// Endereços do site vão sem parâmetros (podem trazer dados do login ou do
+// cliente): na página, nos links e formulários copiados e no mapa de calor.
+function withoutQueries(json, base) {
+  const origin = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return json.replace(new RegExp(`(${origin}[^"\\\\\\s?#]*)\\?[^"\\\\\\s#]*`, 'g'), '$1');
+}
+
+async function relayRecording(req, res, ip) {
+  const done = (code) => {
+    res.writeHead(code, { 'Cache-Control': 'no-store' });
+    res.end();
+  };
+  if (!umamiEnabled()) return done(204);
+  if (!isSameOrigin(req)) return done(403);
+  const cache = req.headers['x-umami-cache'];
+  if (typeof cache !== 'string' || cache.length >= 2048) return done(400);
+  let body;
+  try {
+    body = await readJson(req, RECORD_MAX_BODY);
+  } catch {
+    return done(400);
+  }
+  const events = body?.payload?.events;
+  if (!['record', 'heatmap'].includes(body?.type) || !Array.isArray(events) || events.length > 200) return done(400);
+  const payload = { website: ENV.UMAMI_WEBSITE_ID, events };
+  if (Number.isFinite(body.payload.timestamp)) payload.timestamp = body.payload.timestamp;
+  const out = withoutQueries(JSON.stringify({ type: body.type, payload }), getBaseUrl(req));
+  if (!recordAllowed(ip, Buffer.byteLength(out))) return done(429);
+  try {
+    const r = await fetch(`${ENV.UMAMI_URL}/api/record`, {
+      method: 'POST',
+      headers: { ...trackContext(req).headers, 'content-type': 'application/json', 'x-umami-cache': cache },
+      body: out,
+      signal: AbortSignal.timeout(5000)
+    });
+    await r.body?.cancel();
+    return done(r.ok ? 204 : 502);
+  } catch (err) {
+    console.error('[playgta6] Umami record:', err.message);
+    return done(502);
+  }
 }
 
 async function relayUmamiEvent(req, res) {
@@ -1349,8 +1443,10 @@ async function oauthCallback(req, res, provider, query) {
 // HTTP
 // ---------------------------------------------------------------------------
 function securityHeaders(req, res) {
+  // Só as páginas públicas, e só para o mapa de calor; o resto não é embutido por ninguém.
+  const framed = ENV.METRICS_ORIGIN && ['/', '/index.html', '/privacidade.html'].includes(String(req.url).split('?')[0]);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  if (!framed) res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader(
@@ -1365,7 +1461,7 @@ function securityHeaders(req, res) {
       "object-src 'none'",
       "connect-src 'self' https://cloudflareinsights.com",
       'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://vdo.ninja',
-      "frame-ancestors 'none'",
+      `frame-ancestors ${framed ? ENV.METRICS_ORIGIN : "'none'"}`,
       "base-uri 'self'",
       "form-action 'self'"
     ].join('; ')
@@ -1439,6 +1535,10 @@ function serveStatic(req, res, pathname, user) {
       'Cache-Control': isAdminAsset ? 'no-store' : 'no-cache'
     };
     if (isAdminAsset) headers['X-Robots-Tag'] = 'noindex, nofollow';
+    // Embutida no mapa de calor, a página não conta visita nem é gravada.
+    if (rel.endsWith('.html') && req.headers['sec-fetch-dest'] === 'iframe') {
+      content = String(content).replace(/<script defer src="\/stats\/[^>]*><\/script>/g, '');
+    }
     res.writeHead(200, headers);
     res.end(req.method === 'HEAD' ? '' : content);
   });
@@ -1460,6 +1560,13 @@ function isValidHttpsUrl(raw, allowedHosts) {
 async function handler(req, res) {
   securityHeaders(req, res);
   const ip = getIp(req);
+  if (req.method === 'POST' && req.url === '/stats/api/record') {
+    if (!recordLimiter(ip)) {
+      res.writeHead(429);
+      return res.end();
+    }
+    return relayRecording(req, res, ip);
+  }
   if (!globalLimiter(ip)) return sendJson(res, 429, { error: 'Muitas requisições. Aguarde 1 minuto.' });
 
   const rawUrl = String(req.url || '/');
@@ -1474,7 +1581,9 @@ async function handler(req, res) {
 
   try {
     // ---------------- Analytics ----------------
-    if ((req.method === 'GET' || req.method === 'HEAD') && p === '/stats/script.js') return serveUmamiScript(res);
+    if ((req.method === 'GET' || req.method === 'HEAD') && p === '/stats/script.js') return serveUmamiScript(res, 'script.js');
+    if ((req.method === 'GET' || req.method === 'HEAD') && p === '/stats/recorder.js') return serveUmamiScript(res, 'recorder.js');
+    if (req.method === 'GET' && p === '/stats/api/websites/playgta6/recorder') return relayRecorderConfig(req, res);
     if (req.method === 'POST' && p === '/stats/api/send') return relayUmamiEvent(req, res);
 
     // ---------------- Auth ----------------
