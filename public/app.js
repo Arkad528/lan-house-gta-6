@@ -593,7 +593,7 @@
     });
     const trialRate = document.querySelector('.plan[data-pkg="trial_5m"] .plan-rate');
     if (trialRate) {
-      trialRate.textContent = PKG.trial_5m.price <= 1 ? '90% OFF · 1 teste por conta' : `${money(grossUp(PKG.trial_5m.price, state.mpFeeRate) * 12)}/h`;
+      trialRate.textContent = PKG.trial_5m.price <= 1 ? '1 teste por pessoa' : `${money(grossUp(PKG.trial_5m.price, state.mpFeeRate) * 12)}/h`;
     }
     $('toggle-pix').classList.toggle('active', !isCrypto());
     $('toggle-crypto').classList.toggle('active', isCrypto());
@@ -601,9 +601,32 @@
     $$('.plan[data-pkg]').forEach((card) => {
       card.classList.toggle('is-selected', card.dataset.pkg === state.pkg);
     });
-    $$('[data-select-pkg]').forEach((btn) => {
-      btn.textContent = BUTTON_LABELS[btn.dataset.selectPkg];
+    const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
+    $$('[data-select-pkg]').forEach((a) => {
+      if (!a.hasAttribute('data-keep-label')) a.textContent = BUTTON_LABELS[a.dataset.selectPkg];
+      a.href = waLink(waNum, contactMessage(a.dataset.selectPkg));
     });
+  }
+
+  // Mensagem pronta de cada plano. O texto é lido por whatsapp/internal/inbox/leads.go,
+  // no remote-gta: mude os dois juntos.
+  function contactMessage(id, bump) {
+    if (id === 'over_10h') return 'Olá! Quero um pacote com mais de 10 horas de GTA VI direto no console (playgta6), com save próprio. Quanto fica?';
+    const pkg = PKG[id];
+    const price = money(grossUp(pkg.price, state.mpFeeRate));
+    const bumpNote = bump
+      ? ` + adicional de 30 min extras (total ${duration(pkg.minutes + pkg.bonus + 30)} por ${money(grossUp(pkg.price + state.bumpPrice, state.mpFeeRate))})`
+      : '';
+    if (id === 'trial_5m') {
+      return `Olá! Quero jogar GTA 6 por ${price} (Teste de 5 minutos direto no console — playgta6)${bumpNote}. Como faço para pagar e começar?`;
+    }
+    const what = {
+      hour_1h: 'a Sessão de 1 Hora (60 min)',
+      combo_2h: 'o Combo 2h15 (2h + 15 min grátis)',
+      pass_4h: 'o Passaporte 4h45 (4h + 45 min grátis)',
+      pass_8h: 'a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso)'
+    }[id];
+    return `Olá! Quero comprar ${what} de GTA VI direto no console (playgta6) por ${price}${bumpNote}. Como faço para pagar e liberar o acesso?`;
   }
 
   function calc() {
@@ -749,32 +772,10 @@
     // O banner final vende horas: ignora o teste e mantém o último pacote mostrado
     if (state.pkg !== 'trial_5m') $('cta-title').textContent = `${c.pkg.name} por ${money(c.total)}`;
 
-    // Mensagem pré-definida personalizada para cada plano (WhatsApp)
-    const buildContactMessage = () => {
-      const totalStr = money(c.total);
-      const bumpNote = state.bump ? ` + adicional de 30 min extras (total ${duration(c.minutes)} por ${totalStr})` : '';
-      switch (state.pkg) {
-        case 'trial_5m':
-          return `Olá! Quero jogar GTA 6 por ${money(c.pkgPix)} (Teste de 5 minutos direto no console — playgta6)${bumpNote}. Como faço para pagar e começar?`;
-        case 'hour_1h':
-          return `Olá! Quero comprar a Sessão de 1 Hora (60 min) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
-        case 'combo_2h':
-          return `Olá! Quero comprar o Combo 2h15 (2h + 15 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
-        case 'pass_4h':
-          return `Olá! Quero comprar o Passaporte 4h45 (4h + 45 min grátis) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
-        case 'pass_8h':
-          return `Olá! Quero comprar a Maratona 10h — Edição VIP (8h + 2h grátis + Save Próprio incluso) de GTA VI direto no console (playgta6) por ${money(c.pkgPix)}${bumpNote}. Como faço para pagar e liberar o acesso?`;
-        default:
-          return `Olá! Quero comprar ${c.pkg.name} (${duration(c.minutes)}) de GTA VI direto no console (playgta6) por ${totalStr}.`;
-      }
-    };
-
-    const msgText = buildContactMessage();
-
     const waBtn = $('btn-contact-whatsapp');
     if (waBtn) {
       const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
-      waBtn.href = waLink(waNum, msgText);
+      waBtn.href = waLink(waNum, contactMessage(state.pkg, state.bump));
     }
 
     // Discord: só comunidade e feedbacks, nunca compra
@@ -1111,7 +1112,7 @@
   // Botões de WhatsApp sem pacote escolhido (flutuante, rodapé, CTA).
   function tagWhatsAppLinks() {
     $$('a[href^="https://wa.me/"]').forEach((a) => {
-      if (a.id === 'btn-contact-whatsapp' || a.href.includes('?')) return;
+      if (a.id === 'btn-contact-whatsapp' || a.dataset.selectPkg || a.href.includes('?')) return;
       a.href = waLink(a.pathname.replace(/\D/g, ''), 'Olá! Vim pelo site e quero jogar GTA 6.');
     });
   }
@@ -1150,7 +1151,8 @@
         const el = e.target instanceof Element ? e.target.closest('a, button') : null;
         if (!el) return;
         const where = placeOf(el);
-        if (el.dataset.selectPkg) return track('select_package', { package: el.dataset.selectPkg, where });
+        // O botão do plano já é o link do WhatsApp: conta a escolha e, abaixo, o contato.
+        if (el.dataset.selectPkg) track('select_package', { package: el.dataset.selectPkg, where });
         if (el.hasAttribute('data-open-checkout')) return track('open_checkout', { where });
         if (el.dataset.pick) return track('pick_package', { package: el.dataset.pick });
         if (el.dataset.login) return track('login_click', { provider: el.dataset.login });
@@ -1163,7 +1165,9 @@
         if (!channel) return;
         const data = { channel, where };
         if (channel === 'whatsapp' && REF) data.ref = REF;
-        if (where === 'checkout') {
+        if (el.dataset.selectPkg) {
+          data.package = el.dataset.selectPkg;
+        } else if (where === 'checkout') {
           data.package = state.pkg;
           data.bump = state.bump ? 'sim' : 'nao';
         } else if (el.closest('.trial-upsell')) {
@@ -1176,6 +1180,13 @@
     );
   }
 
+  function contacted(pkg) {
+    if (pkg === 'trial_5m') {
+      try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
+    }
+    toast('Abrindo o WhatsApp… sua mensagem já está pronta, é só apertar enviar ✓', 'success');
+  }
+
   function bindEvents() {
     const openLoginBtn = $('btn-open-login');
     if (openLoginBtn) openLoginBtn.addEventListener('click', () => openModal('login-modal'));
@@ -1183,7 +1194,7 @@
 
     $$('[data-login]').forEach((b) => b.addEventListener('click', () => startLogin(b.dataset.login)));
     $$('[data-open-checkout]').forEach((b) => b.addEventListener('click', () => openCheckout(state.pkg === 'trial_5m' ? 'combo_2h' : state.pkg)));
-    $$('[data-select-pkg]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.selectPkg)));
+    $$('[data-select-pkg]').forEach((a) => a.addEventListener('click', () => contacted(a.dataset.selectPkg)));
     $$('[data-pick]').forEach((b) =>
       b.addEventListener('click', () => {
         state.pkg = b.dataset.pick;
@@ -1253,12 +1264,7 @@
     $('btn-submit-order').addEventListener('click', () => submitOrder(false));
     const waContactBtn = $('btn-contact-whatsapp');
     if (waContactBtn) {
-      waContactBtn.addEventListener('click', () => {
-        if (state.pkg === 'trial_5m') {
-          try { localStorage.setItem('pg6_trial_contact', String(Date.now())); } catch {}
-        }
-        toast('Abrindo o WhatsApp… sua mensagem já está pronta, é só apertar enviar ✓', 'success');
-      });
+      waContactBtn.addEventListener('click', () => contacted(state.pkg));
     }
     $('btn-copy').addEventListener('click', copyCode);
     $('btn-demo-pay').addEventListener('click', demoPay);

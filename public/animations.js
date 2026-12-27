@@ -621,7 +621,8 @@
       hidePopup();
     });
 
-    nextTimer = setTimeout(showNext, FIRST_DELAY_MS);
+    // Teste A/B: a versão B vende horas, e este aviso só fala do teste.
+    if (document.documentElement.dataset.ab !== 'b') nextTimer = setTimeout(showNext, FIRST_DELAY_MS);
   }
 
   if (document.readyState === 'loading') {

@@ -39,6 +39,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css" />
+  <!-- Teste A/B: escolhe a versão antes de a página aparecer -->
+  <script src="/ab.js"></script>
 </head>
 <body>
   <!-- Barra de progresso de rolagem (GSAP ScrollTrigger) -->
@@ -60,7 +62,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="btn btn-outline btn-sm" data-open-checkout>Jogar Agora</button>
+        <a href="#planos" class="btn btn-outline btn-sm">Jogar Agora</a>
 
         <div class="user-chip hidden" id="user-chip">
           <img class="avatar hidden" id="user-avatar-img" alt="" referrerpolicy="no-referrer" />
@@ -99,30 +101,38 @@
         </div>
 
         <div class="hero-copy">
-          <span class="eyebrow-hero">TESTE POR R$ 1 · 5 MINUTOS</span>
+          <span class="eyebrow-hero" data-ab="a">TESTE POR R$ 1 · 5 MINUTOS</span>
+          <span class="eyebrow-hero" data-ab="b">1 HORA POR <span data-price="hour_1h">R$ 16,65</span></span>
           <h1>Jogue GTA 6 sem comprar console</h1>
-          <p class="hero-sub">Direto do navegador, no PC ou no celular. Compre de <strong>1 a 10 horas</strong> e jogue quando quiser, ou teste 5 minutos por <strong>R$ 1</strong>.</p>
+          <p class="hero-sub" data-ab="a">Direto do navegador, no PC ou no celular. Compre de <strong>1 a 10 horas</strong> e jogue quando quiser, ou teste 5 minutos por <strong>R$ 1</strong>.</p>
+          <p class="hero-sub" data-ab="b">No navegador, no PC ou no celular. Compre <strong>a partir de 1 hora</strong> e jogue aos poucos. Com 10h, você tem <strong>seu próprio save</strong>.</p>
 
           <!-- Pílula colorida animada logo na entrada da página -->
-          <div class="hero-anchor-pill" aria-label="Console 4.500 reais mais GTA VI 500 reais igual a 5.000 reais, no playgta6 jogue por 1 real">
+          <div class="hero-anchor-pill" aria-label="Console 4.500 reais mais GTA VI 500 reais igual a 5.000 reais; no playgta6 você paga só o tempo que jogar">
             <span class="hap-item hap-ps5">Console <b class="hap-num" data-count-to="4500" data-prefix="R$ ">R$ 4.500</b></span>
             <span class="hap-op">+</span>
             <span class="hap-item hap-game">GTA VI <b class="hap-num" data-count-to="500" data-prefix="R$ ">R$ 500</b></span>
             <span class="hap-op">=</span>
             <span class="hap-total"><b class="hap-num" data-count-to="5000" data-prefix="R$ ">R$ 5.000</b><span class="slash-bar" aria-hidden="true"></span></span>
             <span class="hap-arrow" aria-hidden="true">→</span>
-            <span class="hap-deal">Teste 5 min por <b>R$ 1,00</b></span>
+            <span class="hap-deal" data-ab="a">Teste 5 min por <b>R$ 1,00</b></span>
+            <span class="hap-deal" data-ab="b">1 hora por <b data-price="hour_1h">R$ 16,65</b></span>
           </div>
 
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary btn-lg btn-magnetic btn-dopamine" data-select-pkg="trial_5m">Jogar 5 minutos · R$ 1</button>
+          <div class="hero-actions" data-ab="a">
+            <a class="btn btn-primary btn-lg btn-magnetic btn-dopamine" data-select-pkg="trial_5m" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 5 minutos · R$ 1</a>
             <a href="#planos" class="btn btn-outline btn-lg btn-magnetic">Ver planos de 1 a 10 horas</a>
+          </div>
+          <div class="hero-actions" data-ab="b">
+            <a class="btn btn-primary btn-lg btn-magnetic btn-dopamine" data-select-pkg="hour_1h" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 1 hora · <span data-price="hour_1h">R$ 16,65</span></a>
+            <a class="btn btn-outline btn-lg btn-magnetic" data-select-pkg="pass_8h" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Quero meu save · 10h por <span data-price="pass_8h">R$ 119,90</span></a>
+            <a class="hero-trial-link" data-select-pkg="trial_5m" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Primeira vez? Teste 5 min por R$ 1</a>
           </div>
 
           <div class="hero-trust-row">
             <a href="#provas" class="hero-trust-link" id="hero-trust-link">★ Avaliações reais · Ver prints</a>
             <span class="hero-trust-sep" aria-hidden="true">·</span>
-            <span>⚡ Liberação rápida</span>
+            <span>⚡ Atendimento rápido</span>
             <span class="hero-trust-sep" aria-hidden="true">·</span>
             <span>🗓️ Compre agora, use quando quiser</span>
           </div>
@@ -176,15 +186,19 @@
 
           <article class="compare-card compare-good spotlight-card reveal">
             <span class="compare-tag compare-tag-good">Escolha inteligente · +99% OFF</span>
-            <h3>Jogue GTA 6 por R$ 1 no playgta6</h3>
-            <div class="compare-total compare-total-good">R$ 1 (5 min)</div>
+            <h3 data-ab="a">Jogue GTA 6 por R$ 1 no playgta6</h3>
+            <h3 data-ab="b">Jogue GTA 6 e pague só as horas que quiser</h3>
+            <div class="compare-total compare-total-good" data-ab="a">R$ 1 (5 min)</div>
+            <div class="compare-total compare-total-good" data-ab="b"><span data-price="hour_1h">R$ 16,65</span> (1 hora)</div>
             <ul class="compare-list">
               <li>Zero gasto com console ou compra do jogo</li>
               <li>GTA VI já instalado e pronto no console</li>
               <li>Funciona em PC, Android, iOS, Controle ou Mouse + Teclado</li>
-              <li>Gostou do teste? Continue com pacotes de 1 a 10 horas</li>
+              <li data-ab="a">Gostou do teste? Continue com pacotes de 1 a 10 horas</li>
+              <li data-ab="b">Pacotes de 1 a 10 horas, para usar aos poucos</li>
             </ul>
-            <button type="button" class="btn btn-primary btn-block btn-lg btn-magnetic btn-dopamine" data-select-pkg="trial_5m">Jogar 5 minutos · R$ 1</button>
+            <a data-ab="a" class="btn btn-primary btn-block btn-lg btn-magnetic btn-dopamine" data-select-pkg="trial_5m" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 5 minutos · R$ 1</a>
+            <a data-ab="b" class="btn btn-primary btn-block btn-lg btn-magnetic btn-dopamine" data-select-pkg="hour_1h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 1 hora</a>
           </article>
         </div>
 
@@ -235,7 +249,8 @@
           </div>
           <div class="trust-pill">
             <span class="trust-dot trust-dot-pink"></span>
-            <span><strong>Jogue por R$ 1</strong> · Teste 5 min antes de pegar um pacote</span>
+            <span data-ab="a"><strong>Jogue por R$ 1</strong> · Teste 5 min antes de pegar um pacote</span>
+            <span data-ab="b"><strong>Horas guardadas</strong> · Jogue um pouco hoje e o resto depois</span>
           </div>
           <div class="trust-pill">
             <span class="trust-dot trust-dot-cyan"></span>
@@ -361,8 +376,10 @@
         </div>
 
         <div class="proof-cta-bar reveal">
-          <span>Quer testar por conta própria antes de pegar um pacote?</span>
-          <button type="button" class="btn btn-primary btn-magnetic btn-dopamine" data-select-pkg="trial_5m">Jogar 5 minutos · R$ 1</button>
+          <span data-ab="a">Quer testar por conta própria antes de pegar um pacote?</span>
+          <span data-ab="b">Quer entrar em Leonida também?</span>
+          <a data-ab="a" class="btn btn-primary btn-magnetic btn-dopamine" data-select-pkg="trial_5m" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 5 minutos · R$ 1</a>
+          <a data-ab="b" class="btn btn-primary btn-magnetic btn-dopamine" data-select-pkg="hour_1h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 1 hora</a>
         </div>
       </div>
     </section>
@@ -449,15 +466,14 @@
               <span class="plan-duration">5 minutos</span>
             </div>
             <div class="plan-price">
-              <span class="plan-old">De R$ 9,90<span class="price-slash" aria-hidden="true"></span></span>
               <span class="plan-amount plan-amount-free" data-price="trial_5m">R$ 1,00</span>
-              <span class="plan-rate good">90% OFF · 1 teste por conta</span>
+              <span class="plan-rate good">1 teste por pessoa</span>
             </div>
             <ul class="plan-features">
               <li>Jogue GTA 6 por apenas R$ 1</li>
               <li>Teste sua internet e controle no console</li>
             </ul>
-            <button type="button" class="btn btn-outline btn-block btn-dopamine" data-select-pkg="trial_5m">Jogar 5 minutos</button>
+            <a class="btn btn-outline btn-block btn-dopamine" data-select-pkg="trial_5m" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 5 minutos</a>
           </article>
 
           <article class="plan spotlight-card reveal" data-pkg="hour_1h">
@@ -476,11 +492,11 @@
               <li>Ideal para conhecer o jogo com calma</li>
             </ul>
             <p class="plan-nudge">Por <strong>+R$ 16,20</strong> o Combo 2h15 te dá <strong>mais que o dobro</strong> do tempo, com 15 min grátis.</p>
-            <button type="button" class="btn btn-outline btn-block btn-dopamine" data-select-pkg="hour_1h">Jogar 1 hora</button>
+            <a class="btn btn-outline btn-block btn-dopamine" data-select-pkg="hour_1h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 1 hora</a>
           </article>
 
           <article class="plan plan-featured spotlight-card reveal" data-pkg="combo_2h">
-            <span class="plan-ribbon">🔥 Mais escolhido</span>
+            <span class="plan-ribbon">🔥 Recomendado</span>
             <div class="plan-top">
               <span class="plan-tag pink">Combo Heist Leonida</span>
               <h3>Combo 2h15</h3>
@@ -497,7 +513,7 @@
               <li>12,3% de desconto sobre o avulso</li>
               <li>Tempo ideal para fechar missões</li>
             </ul>
-            <button type="button" class="btn btn-primary btn-block btn-dopamine" data-select-pkg="combo_2h">Jogar 2h15</button>
+            <a class="btn btn-primary btn-block btn-dopamine" data-select-pkg="combo_2h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 2h15</a>
           </article>
 
           <article class="plan spotlight-card reveal" data-pkg="pass_4h">
@@ -517,7 +533,7 @@
               <li>19,5% de desconto sobre o avulso</li>
               <li>Ótimo custo-benefício para maratonas</li>
             </ul>
-            <button type="button" class="btn btn-outline btn-block btn-dopamine" data-select-pkg="pass_4h">Jogar 4h45</button>
+            <a class="btn btn-outline btn-block btn-dopamine" data-select-pkg="pass_4h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 4h45</a>
           </article>
 
           <article class="plan plan-vip spotlight-card reveal" data-pkg="pass_8h">
@@ -535,15 +551,24 @@
             </div>
             <div class="plan-save-perk">
               <strong>💾 SAVE PRÓPRIO INCLUSO</strong>
-              <small>Seu progresso salvo só pra você continuar sua história!</small>
+              <small>Comece do zero e continue de onde parou. Montamos seu save depois do pagamento, com prazo combinado no WhatsApp.</small>
             </div>
             <ul class="plan-features">
               <li>10h de jogo com 2 horas de bônus</li>
               <li>28,0% de desconto sobre o avulso</li>
               <li>Menor valor por hora do site</li>
             </ul>
-            <button type="button" class="btn btn-peach btn-block btn-dopamine" data-select-pkg="pass_8h">Jogar 10 horas</button>
+            <a data-ab="a" class="btn btn-peach btn-block btn-dopamine" data-select-pkg="pass_8h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar 10 horas</a>
+            <a data-ab="b" class="btn btn-peach btn-block btn-dopamine" data-select-pkg="pass_8h" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Quero meu save · 10h</a>
           </article>
+        </div>
+
+        <div class="more-hours reveal">
+          <div>
+            <h3>Quer mais de 10 horas?</h3>
+            <p>Montamos um pacote do tamanho que você precisar, com save próprio.</p>
+          </div>
+          <a class="btn btn-outline" data-select-pkg="over_10h" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Montar meu pacote</a>
         </div>
       </div>
     </section>
@@ -574,7 +599,7 @@
             <article class="step spotlight-card reveal">
               <span class="step-num">03</span>
               <h3>Jogue direto no console</h3>
-              <p>Após a confirmação no atendimento, você recebe seu acesso na hora. Seu tempo só conta quando liberar.</p>
+              <p>Depois do pagamento, você recebe o link para jogar. Se houver fila, avisamos a espera. Seu tempo só conta quando liberar.</p>
             </article>
           </div>
         </div>
@@ -613,7 +638,7 @@
           </article>
           <article class="faq-item reveal">
             <h3>Como recebo meu acesso?</h3>
-            <p>Basta escolher seu plano, chamar no WhatsApp com a mensagem já pronta e nossa equipe libera seu acesso rapidamente.</p>
+            <p>Basta escolher seu plano, chamar no WhatsApp com a mensagem já pronta e pagar o Pix. Aí enviamos o link para jogar. Nos horários de mais movimento pode haver fila, e avisamos a espera.</p>
           </article>
           <article class="faq-item reveal">
             <h3>Qual internet preciso?</h3>
@@ -663,7 +688,7 @@
             <h2 id="cta-title">Combo 2h15 por R$ 32,85</h2>
             <p>Pagamento único, sem mensalidade. Use as horas quando quiser.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-lg" data-open-checkout>Garantir minhas horas</button>
+          <a class="btn btn-primary btn-lg" data-select-pkg="combo_2h" data-keep-label href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Garantir minhas horas</a>
         </div>
       </div>
     </section>
@@ -963,12 +988,14 @@
   </div>
 
   <!-- Barra fixa mobile de conversão após rolar o hero -->
-  <div class="mobile-sticky-cta" id="mobile-sticky-cta" aria-label="Atalho rápido para testar">
+  <div class="mobile-sticky-cta" id="mobile-sticky-cta" aria-label="Atalho rápido para jogar">
     <div class="mobile-sticky-info">
-      <strong>Teste 5 min · R$ 1</strong>
+      <strong data-ab="a">Teste 5 min · R$ 1</strong>
+      <strong data-ab="b">1 hora · <span data-price="hour_1h">R$ 16,65</span></strong>
       <small>Direto no console · PC, Android e iOS</small>
     </div>
-    <button type="button" class="btn btn-primary btn-sm btn-dopamine" data-select-pkg="trial_5m">Jogar agora</button>
+    <a data-ab="a" class="btn btn-primary btn-sm btn-dopamine" data-select-pkg="trial_5m" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar agora</a>
+    <a data-ab="b" class="btn btn-primary btn-sm btn-dopamine" data-select-pkg="hour_1h" href="https://wa.me/555195605366" target="_blank" rel="noopener noreferrer">Jogar agora</a>
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
