@@ -12,6 +12,9 @@
     pass_8h: { name: 'Maratona 10h + Save Próprio', short: '10h + Save', minutes: 480, bonus: 120, price: 119.9 }
   };
 
+  // Hora a mais de quem compra, ou já comprou, o pacote de 10h (mínimo de 5h).
+  const EXTRA_HOUR = 9.9;
+
   const BUTTON_LABELS = {
     trial_5m: 'Testar agora por R$ 1',
     hour_1h: 'Jogar 1 hora',
@@ -591,6 +594,9 @@
       const shown = useCrypto ? grossUp(p * (1 - state.cryptoRate), state.npFeeRate) : grossUp(p, state.mpFeeRate);
       node.textContent = money(shown);
     });
+    $$('[data-total-hours]').forEach((node) => {
+      node.textContent = money(PKG.pass_8h.price + (Number(node.dataset.totalHours) - 10) * EXTRA_HOUR);
+    });
     const trialRate = document.querySelector('.plan[data-pkg="trial_5m"] .plan-rate');
     if (trialRate) {
       trialRate.textContent = PKG.trial_5m.price <= 1 ? '1 teste por pessoa' : `${money(grossUp(PKG.trial_5m.price, state.mpFeeRate) * 12)}/h`;
@@ -611,7 +617,12 @@
   // Mensagem pronta de cada plano. O texto é lido por whatsapp/internal/inbox/leads.go,
   // no remote-gta: mude os dois juntos.
   function contactMessage(id, bump) {
-    if (id === 'over_10h') return 'Olá! Quero um pacote com mais de 10 horas de GTA VI direto no console (playgta6), com save próprio. Quanto fica?';
+    if (id === 'over_10h') {
+      return `Olá! Quero comprar mais de 10 horas de GTA VI direto no console (playgta6), com save próprio e hora extra por ${money(EXTRA_HOUR)}. Pode montar meu pacote?`;
+    }
+    if (id === 'recarga') {
+      return `Olá! Já tenho o pacote de 10h e quero recarregar por ${money(EXTRA_HOUR)} a hora (playgta6, mínimo de 5h). Como faço para pagar?`;
+    }
     const pkg = PKG[id];
     const price = money(grossUp(pkg.price, state.mpFeeRate));
     const bumpNote = bump

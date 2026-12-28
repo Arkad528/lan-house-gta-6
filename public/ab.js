@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  var TEST = 'oferta1';
+  var TEST = 'oferta2';
   var DEFAULT = 'a';
 
   var root = document.documentElement;

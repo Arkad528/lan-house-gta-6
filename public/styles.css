@@ -4735,3 +4735,61 @@ html[data-ab="b"] .plan-vip {
   margin-top: 4px;
   color: var(--text-2);
 }
+.more-hours-copy {
+  flex: 1 1 300px;
+}
+.more-hours-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.more-hours-prices li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid rgba(248, 213, 163, 0.4);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.more-hours-prices b {
+  color: var(--peach);
+  font-size: 1.05rem;
+}
+.more-hours-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.more-hours-link {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.more-hours-fine {
+  flex-basis: 100%;
+  color: var(--text-3);
+}
+@media (max-width: 1100px) {
+  .more-hours {
+    padding-right: 84px; /* botões flutuantes */
+  }
+}
+@media (max-width: 640px) {
+  .more-hours {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+    text-align: center;
+  }
+  .more-hours-copy {
+    flex: none;
+  }
+  .more-hours-prices {
+    justify-content: center;
+  }
+}
