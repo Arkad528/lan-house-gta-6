@@ -4793,3 +4793,41 @@ html[data-ab="b"] .plan-vip {
     justify-content: center;
   }
 }
+
+/* Aviso de que a pessoa chegou pelo link de um parceiro */
+.partner-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.partner-note p { flex: 1 1 240px; margin: 0; }
+.partner-note strong { color: var(--text); overflow-wrap: anywhere; }
+.partner-note-top {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 80px;
+  z-index: 59;
+  width: min(640px, calc(100% - 24px));
+  margin: 0 auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.partner-note-plans { margin-bottom: 20px; }
+.partner-note-link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1116,8 +1116,59 @@
     }
   })();
 
+  // Quem indicou a pessoa: o parceiro do link curto que ela abriu (server.js).
+  // Vai escrito na mensagem, à vista dela, e também é lido por leads.go.
+  let partner = (document.cookie.match(/(?:^|; )pg6_ref=([a-z0-9][a-z0-9-]{1,18}[a-z0-9])(?:;|$)/) || [])[1] || '';
+  const partnerMark = () => (partner ? ` (indicação: ${partner})` : '');
+
   function waLink(number, text) {
-    return `https://wa.me/${number}?text=${encodeURIComponent(REF ? `${text} (cód. ${REF})` : text)}`;
+    return `https://wa.me/${number}?text=${encodeURIComponent((REF ? `${text} (cód. ${REF})` : text) + partnerMark())}`;
+  }
+
+  function dropPartner() {
+    const mark = encodeURIComponent(partnerMark());
+    partner = '';
+    document.cookie = 'pg6_ref=; Path=/; Max-Age=0; SameSite=Lax';
+    $$('a[href^="https://wa.me/"]').forEach((a) => { a.href = a.href.replace(mark, ''); });
+    $$('.partner-note').forEach((n) => n.remove());
+  }
+
+  // Aviso de indicação: um no alto, que a pessoa fecha, e outro que fica junto dos planos.
+  async function showPartner() {
+    if (!partner) return;
+    let name = '';
+    try {
+      const ref = await (await fetch('/api/ref')).json();
+      if (!ref.slug) return dropPartner(); // o link foi desligado
+      name = ref.name;
+    } catch {}
+    if (!partner) return;
+    const note = (cls, close) => {
+      const box = el('div', `partner-note ${cls}`);
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Indicação de parceiro');
+      const txt = el('p');
+      txt.append('Você chegou por indicação de ', el('strong', '', name || partner), '. Essa pessoa recebe uma comissão se você comprar. O preço para você é o mesmo.');
+      const remove = el('button', 'partner-note-link', 'Remover indicação');
+      remove.type = 'button';
+      remove.addEventListener('click', dropPartner);
+      box.append(txt, remove);
+      if (close) {
+        const ok = el('button', 'btn btn-outline btn-sm', 'Entendi');
+        ok.type = 'button';
+        ok.addEventListener('click', () => {
+          try { sessionStorage.setItem('pg6_ref_seen', partner); } catch {}
+          box.remove();
+        });
+        box.append(ok);
+      }
+      return box;
+    };
+    const head = document.querySelector('#planos .sec-head');
+    if (head) head.after(note('partner-note-plans', false));
+    let seen = '';
+    try { seen = sessionStorage.getItem('pg6_ref_seen') || ''; } catch {}
+    if (seen !== partner) document.body.append(note('partner-note-top', true));
   }
 
   // Botões de WhatsApp sem pacote escolhido (flutuante, rodapé, CTA).
@@ -1366,6 +1417,7 @@
     const waNum = String(state.contacts.whatsappNumber || '555195605366').replace(/\D/g, '');
     const msg = `Olá! Já fiz o teste de 5 minutos e curti. Quero o Combo 2h15 com o desconto do teste (R$ 1 abatido) por ${price}. Como faço para pagar?`;
 
+    if (document.querySelector('.partner-note-top')) return; // mesmo lugar da tela: fica para a próxima visita
     const bar = el('div', 'trial-upsell');
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Oferta para quem já testou');
@@ -1396,7 +1448,7 @@
     renderCryptoCoins();
     setupReveal();
     renderAll();
-    await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks(), loadPlayStats()]);
+    await Promise.all([loadMe(), loadConfig(), loadDiscordFeedbacks(), loadPlayStats(), showPartner()]);
     handleReturnFromLogin();
     showTrialUpsell();
 

@@ -74,6 +74,10 @@ const ENV = {
   UMAMI_URL: /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.UMAMI_URL || '').replace(/\/+$/, ''))
     ? String(process.env.UMAMI_URL).replace(/\/+$/, '')
     : '',
+  // Consulta de links de parceiros (infra/partners do remote-gta), só na rede interna.
+  PARTNER_LINKS_URL: /^http:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.PARTNER_LINKS_URL || '').replace(/\/+$/, ''))
+    ? String(process.env.PARTNER_LINKS_URL).replace(/\/+$/, '')
+    : '',
   // Quem pode mostrar o site embutido: o mapa de calor do Umami (infra/umami).
   METRICS_ORIGIN: /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(String(process.env.METRICS_ORIGIN || '').trim())
     ? String(process.env.METRICS_ORIGIN).trim().toLowerCase()
@@ -455,6 +459,44 @@ const checkoutLimiter = makeLimiter(60_000, 10);
 const checkoutIpLimiter = makeLimiter(60_000, 15);
 const adminActionLimiter = makeLimiter(60_000, 60);
 const webhookLimiter = makeLimiter(60_000, 30);
+const partnerLimiter = makeLimiter(60_000, 10);
+
+// ---------------------------------------------------------------------------
+// Links de parceiros: playgta6.com.br/<nome> leva à página inicial e guarda no
+// navegador quem indicou (cookie pg6_ref). O site avisa a pessoa (public/app.js)
+// e a mensagem do WhatsApp leva "(indicação: <nome>)". Este servidor só sabe o
+// nome público do parceiro: comissões e clientes ficam no remote-gta.
+// ---------------------------------------------------------------------------
+const PARTNER_SLUG = /^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/;
+const PARTNER_COOKIE = 'pg6_ref';
+const PARTNER_DAYS = 30; // dito em public/privacidade.html e nas regras do parceiro
+const PARTNER_BOTS = /bot|crawl|spider|preview|whatsapp|facebookexternalhit|telegram|discord|slack/i;
+
+// Nome público do parceiro, '' se o link não é de ninguém, null se não deu para saber.
+async function partnerName(slug, click) {
+  try {
+    const r = await fetch(`${ENV.PARTNER_LINKS_URL}/visit?slug=${encodeURIComponent(slug)}`, {
+      method: click ? 'POST' : 'GET',
+      signal: AbortSignal.timeout(1500)
+    });
+    if (r.status === 404) return '';
+    if (!r.ok) throw new Error(`status ${r.status}`);
+    return String((await r.json()).name || '').slice(0, 40);
+  } catch (err) {
+    console.error('[playgta6] Link de parceiro:', err.message);
+    return null;
+  }
+}
+
+async function openPartnerLink(req, res, slug, ip) {
+  // Prévias de link e acessos repetidos não contam como clique.
+  const click = req.method === 'GET' && !PARTNER_BOTS.test(String(req.headers['user-agent'] || '')) && partnerLimiter(ip);
+  if ((await partnerName(slug, click)) === '') return redirect(res, '/');
+  // Lido por public/app.js, por isso sem HttpOnly: não é segredo. O último link vale.
+  const secure = getBaseUrl(req).startsWith('https://') ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${PARTNER_COOKIE}=${slug}; Path=/; SameSite=Lax; Max-Age=${PARTNER_DAYS * 86400}${secure}`);
+  redirect(res, `/?utm_source=${slug}&utm_medium=parceiro`);
+}
 
 // ---------------------------------------------------------------------------
 // Analytics (Umami, opcional): o navegador fala só com este servidor, que
@@ -1599,6 +1641,14 @@ async function handler(req, res) {
         : oauthStart(req, res, authMatch[1], url.searchParams.get('next'));
     }
 
+    // ---------------- Parceiros ----------------
+    if (req.method === 'GET' && p === '/api/ref') {
+      const slug = parseCookies(req)[PARTNER_COOKIE] || '';
+      if (!ENV.PARTNER_LINKS_URL || !PARTNER_SLUG.test(slug)) return sendJson(res, 200, { slug: '', name: '' });
+      const name = await partnerName(slug, false);
+      return sendJson(res, 200, name === '' ? { slug: '', name: '' } : { slug, name: name || '' });
+    }
+
     if (req.method === 'POST' && p === '/auth/logout') {
       if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'Origem inválida.' });
       setCookie(req, res, 'pg6_session', '', 0);
@@ -2088,6 +2138,12 @@ async function handler(req, res) {
       }
 
       return sendJson(res, 404, { error: 'Rota não encontrada.' });
+    }
+
+    // Depois de todas as rotas do site: um link de parceiro nunca toma o lugar de uma página.
+    const partnerSlug = p.replace(/^\/|\/$/g, '').toLowerCase();
+    if (ENV.PARTNER_LINKS_URL && (req.method === 'GET' || req.method === 'HEAD') && partnerSlug !== 'admin' && PARTNER_SLUG.test(partnerSlug)) {
+      return openPartnerLink(req, res, partnerSlug, ip);
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, p, user);
