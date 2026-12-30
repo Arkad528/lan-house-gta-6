@@ -1148,7 +1148,7 @@
       box.setAttribute('role', 'region');
       box.setAttribute('aria-label', 'Indicação de parceiro');
       const txt = el('p');
-      txt.append('Você chegou por indicação de ', el('strong', '', name || partner), '. Essa pessoa recebe uma comissão se você comprar. O preço para você é o mesmo.');
+      txt.append('Você chegou por indicação de ', el('strong', '', name || partner), '. Essa pessoa ganha uma recompensa se você comprar. O preço para você é o mesmo.');
       const remove = el('button', 'partner-note-link', 'Remover indicação');
       remove.type = 'button';
       remove.addEventListener('click', dropPartner);
