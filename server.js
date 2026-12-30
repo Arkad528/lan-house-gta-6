@@ -491,7 +491,8 @@ async function partnerName(slug, click) {
 async function openPartnerLink(req, res, slug, ip) {
   // Prévias de link e acessos repetidos não contam como clique.
   const click = req.method === 'GET' && !PARTNER_BOTS.test(String(req.headers['user-agent'] || '')) && partnerLimiter(ip);
-  if ((await partnerName(slug, click)) === '') return redirect(res, '/');
+  // Sem resposta também não vale: qualquer palavra viraria um "parceiro" no aviso.
+  if (!(await partnerName(slug, click))) return redirect(res, '/');
   // Lido por public/app.js, por isso sem HttpOnly: não é segredo. O último link vale.
   const secure = getBaseUrl(req).startsWith('https://') ? '; Secure' : '';
   res.setHeader('Set-Cookie', `${PARTNER_COOKIE}=${slug}; Path=/; SameSite=Lax; Max-Age=${PARTNER_DAYS * 86400}${secure}`);
